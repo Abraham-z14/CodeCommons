@@ -67,4 +67,11 @@ def create_app(test_config=None):
         url_prefix="/api/auth"
     )
 
+    from .routes.analysis import analysis_bp
+
+    app.register_blueprint(
+        analysis_bp,
+        url_prefix="/api"
+    )
+
     return app
