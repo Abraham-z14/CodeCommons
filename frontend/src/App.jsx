@@ -1,13 +1,16 @@
+import { lazy, Suspense } from 'react'
 import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 
 import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
-import ProjectPage from './pages/ProjectPage'
-import PracticePage from './pages/PracticePage'
+
 import RecoveryPage from './pages/RecoveryPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
+
+const ProjectPage = lazy(() => import('./pages/ProjectPage'))
+const PracticePage = lazy(() => import('./pages/PracticePage'))
 
 export default function App() {
   const [session, setSession] = useState({
@@ -69,7 +72,12 @@ export default function App() {
           </button>
         </main>
       ) : (
-        <Routes>
+        <Suspense fallback={
+          <main className="dashboard">
+            <p role="status">Loading your workspace...</p>
+          </main>
+        }>
+          <Routes>
           <Route
             path="/recover"
             element={<RecoveryPage />}
@@ -153,6 +161,7 @@ export default function App() {
             element={<Navigate to="/" replace />}
           />
         </Routes>
+        </Suspense>
       )}
     </>
   )

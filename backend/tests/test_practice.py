@@ -97,7 +97,7 @@ def test_practice_catalog(app):
     data = response.get_json()
 
     assert response.status_code == 200
-    assert len(data["exercises"]) == 4
+    assert len(data["exercises"]) == 8
     assert data["summary"]["xp"] == 0
     assert data["summary"]["attempts"] == 0
 
@@ -270,3 +270,34 @@ def test_practice_history_is_private(app):
     assert app.test_client().get(
         "/api/practice/history"
     ).status_code == 401
+
+
+def test_balanced_exercise_catalog():
+    categories = (
+        "incorrect",
+        "warning",
+        "simplification",
+        "learning",
+    )
+
+    for category in categories:
+        assert sum(
+            exercise["category"] == category
+            for exercise in EXERCISES
+        ) == 2
+
+    ids = [exercise["id"] for exercise in EXERCISES]
+
+    assert len(ids) == len(set(ids))
+
+
+def test_original_exercise_ids_preserved():
+    original_ids = (
+        "repair-parenthesis",
+        "strengthen-exception",
+        "simplify-boolean",
+        "understand-imports",
+    )
+
+    for exercise_id in original_ids:
+        assert get_exercise(exercise_id) is not None

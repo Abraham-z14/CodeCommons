@@ -123,6 +123,132 @@ EXERCISES = (
             "Preserve the calculation."
         ),
     },
+    {
+        "id": "repair-function-colon",
+        "category": "incorrect",
+        "title": "Complete the function definition",
+        "difficulty": "Beginner",
+        "instructions": (
+            "Repair the function definition without changing "
+            "its name, parameter, calculation, or result assignment."
+        ),
+        "starter_code": (
+            'def double(value)\n'
+            '    return value * 2\n\n'
+            'result = double(4)'
+        ),
+        "hint": (
+            "A Python function definition must end "
+            "with a colon before its indented body begins."
+        ),
+        "expected": (
+            'def double(value):\n'
+            '    return value * 2\n\n'
+            'result = double(4)'
+        ),
+        "checks": (
+            "Repair the function definition.",
+            "Preserve the result assignment."
+        ),
+    },
+    {
+        "id": "strengthen-mutable-default",
+        "category": "warning",
+        "title": "Avoid shared default lists",
+        "difficulty": "Beginner",
+        "instructions": (
+            "Change the default value of items to None. "
+            "Inside collect(), check whether items is None "
+            "and create an empty list if needed. "
+            "Preserve the remaining code."
+        ),
+        "starter_code": (
+            'def collect(item, items=[]):\n'
+            '    items.append(item)\n'
+            '    return items\n\n'
+            'result = collect("apple")'
+        ),
+        "hint": (
+            "Default lists are created when the function "
+            "is defined, not each time it is called. "
+            "Use None and create a fresh list inside the function."
+        ),
+        "expected": (
+            'def collect(item, items=None):\n'
+            '    if items is None:\n'
+            '        items = []\n'
+            '    items.append(item)\n'
+            '    return items\n\n'
+            'result = collect("apple")'
+        ),
+        "checks": (
+            "Replace the mutable default with a safe alternative.",
+            "Preserve the result assignment."
+        ),
+    },
+    {
+        "id": "simplify-sum",
+        "category": "simplification",
+        "title": "Let Python calculate the total",
+        "difficulty": "Beginner",
+        "instructions": (
+            "Replace the loop inside total() with a single "
+            "return statement using sum(items). "
+            "Keep the function definition and result assignment."
+        ),
+        "starter_code": (
+            'def total(items):\n'
+            '    result = 0\n'
+            '    for item in items:\n'
+            '        result += item\n'
+            '    return result\n\n'
+            'result = total([1, 2, 3])'
+        ),
+        "hint": (
+            "Python has a built-in function that adds "
+            "the elements of an iterable."
+        ),
+        "expected": (
+            'def total(items):\n'
+            '    return sum(items)\n\n'
+            'result = total([1, 2, 3])'
+        ),
+        "checks": (
+            "Simplify the function using sum().",
+            "Preserve the result assignment."
+        ),
+    },
+    {
+        "id": "understand-enumerate",
+        "category": "learning",
+        "title": "Understand enumerate()",
+        "difficulty": "Beginner",
+        "instructions": (
+            "Keep the names list unchanged. "
+            "Replace the range-based loop with enumerate(). "
+            "Use index and name as the loop variables, "
+            "start numbering at 1, and print index and name."
+        ),
+        "starter_code": (
+            'names = ["Ada", "Grace"]\n'
+            'for index in range(len(names)):\n'
+            '    print(index + 1, names[index])'
+        ),
+        "hint": (
+            "enumerate() provides both a counter and "
+            "the current element. Its start argument "
+            "controls the initial counter value."
+        ),
+        "expected": (
+            'names = ["Ada", "Grace"]\n'
+            'for index, name in enumerate(names, start=1):\n'
+            '    print(index, name)'
+        ),
+        "checks": (
+            "Preserve the original names list.",
+            "Use enumerate() with one-based numbering."
+        ),
+    },
 )
 
 
