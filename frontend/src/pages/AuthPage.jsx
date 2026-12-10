@@ -7,6 +7,7 @@ export default function AuthPage({ mode, onLogin }) {
   const navigate = useNavigate()
   const location = useLocation()
 
+  const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -18,7 +19,9 @@ export default function AuthPage({ mode, onLogin }) {
     const form = new FormData(event.currentTarget)
 
     const credentials = {
-      email: form.get('email'),
+      ...(registering
+        ? { email: form.get('email') }
+        : { identifier: form.get('identifier') }),
       password: form.get('password'),
     }
 
@@ -105,30 +108,45 @@ export default function AuthPage({ mode, onLogin }) {
           )}
 
           <label>
-            Email address
+            {registering ? 'Email address' : 'Username or email'}
             <input
-              name="email"
-              type="email"
-              autoComplete="email"
+              name={registering ? 'email' : 'identifier'}
+              type={registering ? 'email' : 'text'}
+              autoComplete={registering ? 'email' : 'username'}
               maxLength={255}
-              placeholder="you@example.com"
+              placeholder={
+                registering ? 'you@example.com' : 'Username or email'
+              }
               required
             />
           </label>
 
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              autoComplete={
-                registering ? 'new-password' : 'current-password'
-              }
-              minLength={registering ? 12 : undefined}
-              maxLength={128}
-              required
-            />
-          </label>
+          <div className="password-group">
+            <label htmlFor="account-password">Password</label>
+
+            <div className="password-field">
+              <input
+                id="account-password"
+                name="password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete={
+                  registering ? 'new-password' : 'current-password'
+                }
+                minLength={registering ? 12 : undefined}
+                maxLength={128}
+                required
+              />
+
+              <button
+                type="button"
+                className="password-toggle"
+                aria-controls="account-password"
+                onClick={() => setShowPassword(value => !value)}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
 
           {registering && (
             <small>Use at least 12 characters.</small>

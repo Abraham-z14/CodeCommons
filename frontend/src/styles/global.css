@@ -219,3 +219,34 @@ input, textarea {
     padding-top: 32px;
   }
 }
+
+.password-group {
+  display: grid;
+  gap: 8px;
+}
+
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  padding-right: 85px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.password-toggle:hover {
+  background: var(--border);
+}

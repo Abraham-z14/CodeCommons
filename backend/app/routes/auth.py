@@ -130,28 +130,36 @@ def login():
             "error": "A JSON object is required."
         }), 400
 
-    email = data.get("email", "")
+    identifier = data.get("identifier", data.get("email", ""))
     password = data.get("password", "")
 
-    if not isinstance(email, str) or not isinstance(password, str):
+    if not isinstance(identifier, str) or not isinstance(password, str):
         return jsonify({
             "error": "Invalid credentials."
         }), 400
 
-    email = email.strip().lower()
+    identifier = identifier.strip().lower()
 
-    if len(email) > 255 or len(password) > 128:
+    if (
+        not identifier
+        or not password
+        or len(identifier) > 255
+        or len(password) > 128
+        or chr(0) in identifier
+    ):
         return jsonify({
-            "error": "Invalid email or password."
+            "error": "Invalid username, email or password."
         }), 401
 
+    field = User.email if "@" in identifier else User.username
+
     user = db.session.scalar(
-        db.select(User).where(User.email == email)
+        db.select(User).where(field == identifier)
     )
 
     if user is None or not user.check_password(password):
         return jsonify({
-            "error": "Invalid email or password."
+            "error": "Invalid username, email or password."
         }), 401
 
     session.clear()

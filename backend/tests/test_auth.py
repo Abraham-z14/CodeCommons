@@ -163,3 +163,70 @@ def test_missing_csrf_token(client):
 
     assert response.status_code == 400
     assert "error" in response.get_json()
+
+
+@pytest.mark.parametrize(
+    "identifier",
+    ["learner", "LEARNER", "learner@example.com"]
+)
+def test_login_with_identifier(client, identifier):
+    register_account(client)
+
+    response = post_json(
+        client,
+        "/api/auth/login",
+        {
+            "identifier": identifier,
+            "password": ACCOUNT["password"]
+        }
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["user"]["username"] == "learner"
+    assert client.get("/api/auth/me").status_code == 200
+
+
+def test_username_with_wrong_password(client):
+    register_account(client)
+
+    response = post_json(
+        client,
+        "/api/auth/login",
+        {
+            "identifier": ACCOUNT["username"],
+            "password": "incorrect-password"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+def test_unknown_username(client):
+    response = post_json(
+        client,
+        "/api/auth/login",
+        {
+            "identifier": "unknown_user",
+            "password": "unknown-password"
+        }
+    )
+
+    assert response.status_code == 401
+
+
+def test_null_character_identifier(client, monkeypatch):
+    def unexpected_query(*args, **kwargs):
+        pytest.fail("Invalid identifier reached the database.")
+
+    monkeypatch.setattr(db.session, "scalar", unexpected_query)
+
+    response = post_json(
+        client,
+        "/api/auth/login",
+        {
+            "identifier": "learner\x00",
+            "password": ACCOUNT["password"]
+        }
+    )
+
+    assert response.status_code == 401
