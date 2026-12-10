@@ -428,3 +428,137 @@ input, textarea {
   max-width: 440px;
   line-height: 1.6;
 }
+
+.workspace {
+  max-width: 1500px;
+  margin: auto;
+  padding: 32px 24px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.workspace-heading {
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+
+.workspace-heading h1 {
+  margin: 12px 0;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.snippet-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 20px;
+}
+
+.snippet-sidebar h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+
+.snippet-list {
+  display: grid;
+  gap: 8px;
+}
+
+.snippet-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.snippet-item span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.snippet-item svg {
+  flex-shrink: 0;
+}
+
+.snippet-item:hover,
+.snippet-item.selected {
+  background: #203452;
+  color: var(--cyan);
+}
+
+.snippet-item.selected {
+  border-color: var(--cyan);
+}
+
+.editor-panel {
+  min-width: 0;
+  padding: 20px;
+}
+
+.editor-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.editor-toolbar label {
+  flex: 1;
+  min-width: min(180px, 100%);
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.editor-language {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 10px;
+}
+
+.code-editor {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.save-status {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 800px) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace {
+    padding: 24px 16px;
+  }
+}

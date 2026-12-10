@@ -4,6 +4,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
+import ProjectPage from './pages/ProjectPage'
 import RecoveryPage from './pages/RecoveryPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 
@@ -124,6 +125,15 @@ export default function App() {
                     user={user}
                     onLogout={handleLogout}
                   />
+                : <Navigate to="/login" replace />
+            }
+          />
+
+          <Route
+            path="/projects/:projectId"
+            element={
+              user
+                ? <ProjectPage onLogout={handleLogout} />
                 : <Navigate to="/login" replace />
             }
           />

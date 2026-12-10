@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import {
   FolderCode,
@@ -320,6 +321,16 @@ export default function Dashboard({ user, onLogout }) {
                 </p>
 
                 <div className="project-actions">
+                  {!busy && !formOpen && (
+                    <Link
+                      className="primary-button icon-button"
+                      to={`/projects/${project.id}`}
+                    >
+                      <FolderCode size={16} />
+                      Open
+                    </Link>
+                  )}
+
                   <button
                     className="secondary-button icon-button"
                     onClick={() => openEditForm(project)}
