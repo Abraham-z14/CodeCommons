@@ -1,3 +1,4 @@
+from .practice_attempt import PracticeAttempt
 from .user import User
 from .project import Project
 from .snippet import CodeSnippet
@@ -9,3 +10,5 @@ __all__ = [
     "CodeSnippet",
     "PasswordResetToken"
 ]
+
+__all__.append("PracticeAttempt")

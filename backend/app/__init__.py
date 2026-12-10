@@ -74,4 +74,11 @@ def create_app(test_config=None):
         url_prefix="/api"
     )
 
+    from .routes.practice import practice_bp
+
+    app.register_blueprint(
+        practice_bp,
+        url_prefix="/api"
+    )
+
     return app

@@ -1,0 +1,216 @@
+import pytest
+
+from test_projects import (
+    app,
+    authenticated_client,
+    send_json,
+)
+
+from app.services.practice import (
+    EXERCISES,
+    get_exercise,
+    grade_exercise,
+)
+
+
+@pytest.mark.parametrize(
+    "exercise",
+    EXERCISES,
+    ids=[item["id"] for item in EXERCISES]
+)
+def test_correct_exercise_solutions(exercise):
+    result = grade_exercise(
+        exercise,
+        exercise["expected"]
+    )
+
+    assert result["score"] == 100
+    assert result["completed"] is True
+
+
+def test_partial_credit():
+    exercise = get_exercise("understand-imports")
+
+    result = grade_exercise(
+        exercise,
+        "from math import sqrt\nresult = sqrt(16)"
+    )
+
+    assert result["score"] == 50
+    assert result["completed"] is False
+
+
+def test_invalid_syntax():
+    exercise = get_exercise("repair-parenthesis")
+
+    result = grade_exercise(
+        exercise,
+        exercise["starter_code"]
+    )
+
+    assert result["score"] == 0
+    assert result["syntax_valid"] is False
+
+
+def test_formatting_does_not_change_score():
+    exercise = get_exercise("understand-imports")
+
+    result = grade_exercise(
+        exercise,
+        "# My solution\nfrom math import sqrt\n\n"
+        "result = sqrt( 25 )"
+    )
+
+    assert result["score"] == 100
+
+
+def test_practice_code_not_executed(tmp_path):
+    exercise = get_exercise("understand-imports")
+    target = tmp_path / "practice-execution.txt"
+
+    result = grade_exercise(
+        exercise,
+        exercise["expected"]
+        + f"\nopen({str(target)!r}, 'w').write('executed')"
+    )
+
+    assert not target.exists()
+    assert result["completed"] is False
+
+
+def submit(client, exercise_id, code, used_hint=False):
+    return send_json(
+        client,
+        "POST",
+        f"/api/practice/{exercise_id}/attempts",
+        {
+            "code": code,
+            "used_hint": used_hint,
+        }
+    )
+
+
+def test_practice_catalog(app):
+    client = authenticated_client(app)
+
+    response = client.get("/api/practice")
+    data = response.get_json()
+
+    assert response.status_code == 200
+    assert len(data["exercises"]) == 4
+    assert data["summary"]["xp"] == 0
+    assert data["summary"]["attempts"] == 0
+
+    for exercise in data["exercises"]:
+        assert "expected" not in exercise
+
+
+def test_completion_and_no_xp_farming(app):
+    client = authenticated_client(app)
+    exercise = get_exercise("repair-parenthesis")
+
+    for _ in range(2):
+        response = submit(
+            client,
+            exercise["id"],
+            exercise["expected"],
+            used_hint=True
+        )
+
+        assert response.status_code == 201
+        assert response.get_json()["result"]["score"] == 100
+        assert response.get_json()["progress"]["xp"] == 10
+
+    summary = client.get(
+        "/api/practice"
+    ).get_json()["summary"]
+
+    assert summary["xp"] == 10
+    assert summary["completed"] == 1
+    assert summary["attempts"] == 2
+
+
+def test_best_score_preserved(app):
+    client = authenticated_client(app)
+    exercise = get_exercise("understand-imports")
+
+    assert submit(
+        client,
+        exercise["id"],
+        exercise["expected"]
+    ).status_code == 201
+
+    response = submit(
+        client,
+        exercise["id"],
+        "from math import sqrt\nresult = sqrt(16)"
+    )
+
+    progress = response.get_json()["progress"]
+
+    assert progress["best_score"] == 100
+    assert progress["latest_score"] == 50
+    assert progress["completed"] is True
+    assert progress["xp"] == 10
+
+
+def test_progress_is_private(app):
+    first = authenticated_client(
+        app, username="first"
+    )
+
+    second = authenticated_client(
+        app, username="second"
+    )
+
+    exercise = get_exercise("repair-parenthesis")
+
+    assert submit(
+        first,
+        exercise["id"],
+        exercise["expected"]
+    ).status_code == 201
+
+    summary = second.get(
+        "/api/practice"
+    ).get_json()["summary"]
+
+    assert summary["attempts"] == 0
+    assert summary["xp"] == 0
+
+
+def test_unknown_exercise(app):
+    client = authenticated_client(app)
+
+    response = submit(
+        client,
+        "does-not-exist",
+        "print('Hello')"
+    )
+
+    assert response.status_code == 404
+
+
+def test_unauthenticated_practice(app):
+    client = app.test_client()
+
+    assert client.get("/api/practice").status_code == 401
+
+    response = submit(
+        client,
+        "repair-parenthesis",
+        "print('Hello')"
+    )
+
+    assert response.status_code == 401
+
+
+def test_practice_csrf_protection(app):
+    client = authenticated_client(app)
+
+    response = client.post(
+        "/api/practice/repair-parenthesis/attempts",
+        json={"code": "print('Hello')"}
+    )
+
+    assert response.status_code == 400
