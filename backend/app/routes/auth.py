@@ -18,11 +18,22 @@ auth_bp = Blueprint("auth", __name__)
 
 
 @login_manager.user_loader
-def load_user(user_id):
+def load_user(session_id):
     try:
-        return db.session.get(User, int(user_id))
-    except (ValueError, TypeError):
+        user_id, version = map(int, session_id.split(":"))
+
+        if not 1 <= user_id <= 2147483647:
+            return None
+
+    except (ValueError, TypeError, AttributeError):
         return None
+
+    user = db.session.get(User, user_id)
+
+    if user is None or user.session_version != version:
+        return None
+
+    return user
 
 
 @login_manager.unauthorized_handler

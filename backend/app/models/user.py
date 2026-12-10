@@ -24,6 +24,16 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan"
     )
 
+    session_version = db.Column(
+        db.Integer,
+        nullable=False,
+        default=1,
+        server_default=db.text("1")
+    )
+
+    def get_id(self):
+        return f"{self.id}:{self.session_version}"
+
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
 

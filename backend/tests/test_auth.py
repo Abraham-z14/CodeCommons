@@ -230,3 +230,65 @@ def test_null_character_identifier(client, monkeypatch):
     )
 
     assert response.status_code == 401
+
+
+def test_session_version_revocation(client):
+    from app.models import User
+
+    register_account(client)
+
+    credentials = {
+        "identifier": ACCOUNT["username"],
+        "password": ACCOUNT["password"]
+    }
+
+    assert post_json(
+        client, "/api/auth/login", credentials
+    ).status_code == 200
+
+    other_client = client.application.test_client()
+
+    assert post_json(
+        other_client, "/api/auth/login", credentials
+    ).status_code == 200
+
+    with client.application.app_context():
+        user = db.session.scalar(
+            db.select(User).where(
+                User.email == ACCOUNT["email"]
+            )
+        )
+
+        user.session_version += 1
+        db.session.commit()
+
+    assert client.get("/api/auth/me").status_code == 401
+    assert other_client.get("/api/auth/me").status_code == 401
+
+    assert post_json(
+        client, "/api/auth/login", credentials
+    ).status_code == 200
+
+    assert client.get("/api/auth/me").status_code == 200
+
+
+def test_legacy_session_rejected(client):
+    register_account(client)
+
+    response = post_json(
+        client,
+        "/api/auth/login",
+        {
+            "identifier": ACCOUNT["username"],
+            "password": ACCOUNT["password"]
+        }
+    )
+
+    assert response.status_code == 200
+
+    user_id = response.get_json()["user"]["id"]
+
+    with client.session_transaction() as session:
+        session["_user_id"] = str(user_id)
+
+    assert client.get("/api/auth/me").status_code == 401
