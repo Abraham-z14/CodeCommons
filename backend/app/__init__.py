@@ -42,4 +42,11 @@ def create_app(test_config=None):
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
 
+    from .routes.projects import projects_bp
+
+    app.register_blueprint(
+        projects_bp,
+        url_prefix="/api/projects"
+    )
+
     return app
