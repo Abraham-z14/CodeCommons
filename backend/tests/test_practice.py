@@ -214,3 +214,59 @@ def test_practice_csrf_protection(app):
     )
 
     assert response.status_code == 400
+
+
+def test_assisted_and_independent_progress(app):
+    client = authenticated_client(app)
+    exercise = get_exercise("repair-parenthesis")
+
+    for used_hint in (True, False):
+        response = submit(
+            client,
+            exercise["id"],
+            exercise["expected"],
+            used_hint=used_hint
+        )
+
+        assert response.status_code == 201
+
+    progress = response.get_json()["progress"]
+
+    assert progress["assisted_completions"] == 1
+    assert progress["independent_completions"] == 1
+    assert progress["xp"] == 10
+
+
+def test_practice_history_is_private(app):
+    first = authenticated_client(
+        app, username="history_first"
+    )
+
+    second = authenticated_client(
+        app, username="history_second"
+    )
+
+    exercise = get_exercise("understand-imports")
+
+    assert submit(
+        first,
+        exercise["id"],
+        exercise["expected"],
+        used_hint=True
+    ).status_code == 201
+
+    history = first.get(
+        "/api/practice/history"
+    ).get_json()["attempts"]
+
+    assert len(history) == 1
+    assert history[0]["score"] == 100
+    assert history[0]["used_hint"] is True
+
+    assert second.get(
+        "/api/practice/history"
+    ).get_json()["attempts"] == []
+
+    assert app.test_client().get(
+        "/api/practice/history"
+    ).status_code == 401

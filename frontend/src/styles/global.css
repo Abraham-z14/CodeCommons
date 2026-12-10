@@ -964,3 +964,87 @@ input, textarea {
     font-size: 0.8rem;
   }
 }
+
+.learning-progress {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.recommendation-panel {
+  border-left: 3px solid var(--cyan);
+}
+
+.recommendation-panel h2,
+.history-panel h2 {
+  margin: 12px 0;
+}
+
+.completion-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.completion-stats > div {
+  display: grid;
+  gap: 8px;
+}
+
+.completion-stats strong {
+  font-size: 2rem;
+}
+
+.assisted-stat {
+  color: var(--lavender);
+}
+
+.independent-stat {
+  color: var(--mint);
+}
+
+.history-chart {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.history-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 45px 65px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+}
+
+.history-track {
+  height: 12px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.history-bar {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.history-bar.assisted {
+  background: var(--lavender);
+}
+
+.history-bar.independent {
+  background: var(--mint);
+}
+
+@media (max-width: 480px) {
+  .history-row {
+    gap: 6px;
+    font-size: 0.7rem;
+  }
+
+  .completion-stats small {
+    font-size: 0.75rem;
+  }
+}

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import LearningProgress from '../features/practice/LearningProgress'
 
 const extensions = [python()]
 
@@ -134,6 +135,14 @@ export default function PracticePage({ onLogout }) {
               <strong>{summary.attempts}</strong>
             </div>
           </div>
+
+          {!selected && (
+            <LearningProgress
+              exercises={exercises}
+              onSelect={setSelectedId}
+              onUnauthorized={onLogout}
+            />
+          )}
 
           {selected ? (
             <ExerciseEditor

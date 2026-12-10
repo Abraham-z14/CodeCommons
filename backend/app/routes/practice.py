@@ -37,6 +37,22 @@ def exercise_progress(user_id, exercise_id):
         .limit(1)
     )
 
+    assisted_completions, independent_completions = (
+        db.session.execute(
+            db.select(
+                db.func.count(PracticeAttempt.id).filter(
+                    PracticeAttempt.used_hint.is_(True)
+                ),
+                db.func.count(PracticeAttempt.id).filter(
+                    PracticeAttempt.used_hint.is_(False)
+                ),
+            ).where(
+                *filters,
+                PracticeAttempt.score == 100
+            )
+        ).one()
+    )
+
     completed = best == 100
 
     return {
@@ -44,6 +60,8 @@ def exercise_progress(user_id, exercise_id):
         "best_score": best,
         "latest_score": latest,
         "completed": completed,
+        "assisted_completions": assisted_completions,
+        "independent_completions": independent_completions,
         "xp": XP_PER_COMPLETION if completed else 0,
     }
 
@@ -145,3 +163,29 @@ def submit_attempt(exercise_id):
             exercise_id
         ),
     }), 201
+
+
+@practice_bp.get("/practice/history")
+@login_required
+def practice_history():
+    attempts = db.session.scalars(
+        db.select(PracticeAttempt)
+        .where(
+            PracticeAttempt.user_id == current_user.id
+        )
+        .order_by(PracticeAttempt.id.desc())
+        .limit(30)
+    ).all()
+
+    return jsonify({
+        "attempts": [
+            {
+                "id": attempt.id,
+                "exercise_id": attempt.exercise_id,
+                "score": attempt.score,
+                "used_hint": attempt.used_hint,
+                "created_at": attempt.created_at.isoformat(),
+            }
+            for attempt in reversed(attempts)
+        ]
+    }), 200
