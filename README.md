@@ -1,0 +1,220 @@
+<p align="center">
+  <img src="frontend/public/codecommons-logo.png"
+       alt="CodeCommons logo" width="150">
+</p>
+
+# CodeCommons
+
+**For anyone, from anywhere, willing to learn.**
+
+CodeCommons is a full-stack programming education
+platform designed to help learners understand,
+improve, and practice their code.
+
+Rather than automatically correcting mistakes,
+CodeCommons encourages independent problem-solving
+through explanations, hints, interactive
+demonstrations, and focused coding exercises.
+
+## Features
+
+- User registration and session-based authentication
+- Local development account recovery
+- Personal projects and code snippet management
+- Interactive Python code editor
+- Static code analysis
+- Color-coded diagnostic highlighting
+- Progressive explanations and optional hints
+- Animated educational code demonstrations
+- Eight curated Python practice exercises
+- Partial-credit answer validation
+- Persistent experience points and learning progress
+- Practice history visualization
+- Rule-based adaptive practice recommendations
+- Responsive interface and route-level lazy loading
+
+## Diagnostic Categories
+
+| Category | Purpose |
+| --- | --- |
+| Red | Identify incorrect code |
+| Yellow | Identify potential problems |
+| Blue | Suggest simpler approaches |
+| Purple | Explore learning opportunities |
+
+CodeCommons does not automatically modify
+the learner's original code.
+
+## Learning Philosophy
+
+Learning remains a choice.
+
+Learners can request assistance, explore examples,
+ignore suggestions, revisit completed exercises,
+and practice at their own pace.
+
+Using hints does not reduce earned experience.
+Lower subsequent scores do not erase previous
+achievements.
+
+## Technology Stack
+
+### Frontend
+
+- React
+- Vite
+- React Router
+- CodeMirror
+- Lucide React
+- CSS
+
+### Backend
+
+- Python 3.12
+- Flask
+- Flask-SQLAlchemy
+- Flask-Migrate
+- Flask-Login
+- Flask-WTF
+- PostgreSQL
+- Psycopg
+- Pipenv
+- pytest
+
+## Project Structure
+
+    CodeCommons/
+    ├── backend/
+    │   ├── app/
+    │   │   ├── models/
+    │   │   ├── routes/
+    │   │   └── services/
+    │   ├── migrations/
+    │   └── tests/
+    ├── frontend/
+    │   ├── public/
+    │   └── src/
+    │       ├── api/
+    │       ├── features/
+    │       ├── pages/
+    │       └── styles/
+    └── README.md
+
+## Getting Started
+
+Prerequisites:
+
+- Python 3.12
+- Pipenv
+- Node.js and npm
+- PostgreSQL
+- Git
+
+### Backend Setup
+
+From the repository root:
+
+    cd backend
+    pipenv sync --dev
+    cp .env.example .env
+
+Configure the environment variables using
+the provided example file.
+
+Create a PostgreSQL database and application
+database user with appropriate permissions.
+
+Apply the database migrations:
+
+    pipenv run flask --app app db upgrade
+
+Start the development server:
+
+    pipenv run flask --app app run --debug --host 127.0.0.1 --port 5000
+
+### Frontend Setup
+
+In a separate terminal, from the repository root:
+
+    cd frontend
+    npm ci
+    npm run dev
+
+Open:
+
+    http://127.0.0.1:5173
+
+### Local Account Recovery
+
+Account recovery uses a local development mail
+server rather than a production email provider.
+
+Start the backend with RECOVERY_MAIL_MODE=local
+and run the local mail server in another terminal:
+
+    pipenv run python -m aiosmtpd -n -l 127.0.0.1:8025
+
+## Automated Testing
+
+From the backend directory:
+
+    pipenv run python -m pytest -q
+
+The MVP has passed 91 automated backend tests.
+
+From the frontend directory:
+
+    npm run lint
+    npm run build
+
+## Security and Privacy
+
+- Password hashing
+- Session-based authentication
+- CSRF protection
+- Account-specific resource ownership
+- Expiring, hashed password reset tokens
+- Session revocation following password resets
+- Static analysis without executing submitted code
+- Private practice progress
+
+## Current Limitations
+
+CodeCommons currently supports Python.
+
+Code analysis uses curated rules and Python's
+abstract syntax tree rather than an external
+generative AI service.
+
+Practice grading evaluates specific structural
+requirements and may not recognize every
+semantically equivalent solution.
+
+Practice recommendations are based on recorded
+exercise performance.
+
+Experience points represent completed learning
+activities, not certified programming mastery.
+
+The application is intended for local development
+and educational demonstration. Production deployment
+requires additional security hardening and email
+service configuration.
+
+## Future Development
+
+- Typing Dojo
+- Human vs. Machine Arena
+- Additional programming languages
+- Expanded exercise libraries
+- Context-aware AI learning assistance
+- More sophisticated adaptive learning
+
+## Author
+
+Abraham Zarate
+
+Software Engineering Project
+
+LinkedIn:
+https://www.linkedin.com/in/abraham-zarate-35a451124/
