@@ -1048,3 +1048,19 @@ input, textarea {
     font-size: 0.75rem;
   }
 }
+
+.codecommons-logo {
+  display: block;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 11px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .codecommons-logo {
+    width: 38px;
+    height: 38px;
+  }
+}

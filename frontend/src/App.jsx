@@ -54,7 +54,11 @@ export default function App() {
       <header className="site-header">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">
-            {'</>'}
+            <img
+              className="codecommons-logo"
+              src="/codecommons-logo.png"
+              alt=""
+            />
           </span>
           <span>CodeCommons</span>
         </div>
