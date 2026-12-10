@@ -192,6 +192,24 @@ export default function Dashboard({ user, onLogout }) {
         <p className="error" role="alert">{error}</p>
       )}
 
+      <section className="panel practice-entry">
+        <div>
+          <span className="eyebrow">THE LEARNING GROUNDS</span>
+          <h2>Practice Mode</h2>
+          <p className="muted">
+            Strengthen your fundamentals through focused
+            coding exercises.
+          </p>
+        </div>
+
+        <Link
+          className="primary-button icon-button"
+          to="/practice"
+        >
+          Begin practicing
+        </Link>
+      </section>
+
       <section>
         <div className="section-heading">
           <div>
