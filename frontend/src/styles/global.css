@@ -1,0 +1,221 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #edf3ff;
+  background: #061333;
+  color-scheme: dark;
+
+  --background: #061333;
+  --surface: #0c1c3b;
+  --border: #263654;
+  --cyan: #16d9ef;
+  --mint: #30e6a1;
+  --lime: #b6f85a;
+  --lavender: #a78bfa;
+  --muted: #a5b4ce;
+  --danger: #f87171;
+  --warning: #facc15;
+  --simplification: #60a5fa;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button, input, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+h1, h2, p {
+  margin-top: 0;
+}
+
+.site-header {
+  padding: 20px clamp(20px, 5vw, 72px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.brand-mark {
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  padding: 8px;
+  border-radius: 10px;
+  font-family: monospace;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  min-height: calc(100vh - 82px);
+  max-width: 1200px;
+  margin: auto;
+  padding: 48px 24px;
+}
+
+.welcome h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1.15;
+  margin: 18px 0;
+}
+
+.welcome p {
+  line-height: 1.7;
+}
+
+.eyebrow {
+  color: var(--mint);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.muted, small {
+  color: var(--muted);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 36px);
+}
+
+.auth-panel form {
+  display: grid;
+  gap: 18px;
+  margin-top: 26px;
+}
+
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+input, textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  background: var(--background);
+  color: inherit;
+  border: 1px solid #354664;
+  border-radius: 8px;
+}
+
+.primary-button, .secondary-button {
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.primary-button {
+  background: var(--mint);
+  color: var(--background);
+  border: 1px solid var(--mint);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--lime);
+}
+
+.secondary-button {
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.auth-switch {
+  text-align: center;
+  margin: 24px 0 0;
+  font-size: 0.9rem;
+}
+
+.error, .notice {
+  padding: 12px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: #fca5a5;
+  background: #401e32;
+}
+
+.notice {
+  color: var(--mint);
+  background: #10352f;
+}
+
+.center-message {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.dashboard {
+  max-width: 1200px;
+  margin: auto;
+  padding: 48px 24px;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.dashboard-heading h1 {
+  margin: 12px 0;
+}
+
+@media (max-width: 760px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 24px;
+    padding-top: 32px;
+  }
+}
