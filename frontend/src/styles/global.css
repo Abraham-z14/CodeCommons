@@ -562,3 +562,169 @@ input, textarea {
     padding: 24px 16px;
   }
 }
+
+.analysis-workspace {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.analysis-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.diagnostic-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.75rem;
+}
+
+.incorrect {
+  --diagnostic-color: var(--danger);
+}
+
+.warning {
+  --diagnostic-color: var(--warning);
+}
+
+.simplification {
+  --diagnostic-color: var(--simplification);
+}
+
+.learning {
+  --diagnostic-color: var(--lavender);
+}
+
+.diagnostic-label,
+.diagnostic-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diagnostic-label {
+  color: var(--muted);
+}
+
+.diagnostic-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--diagnostic-color);
+  flex-shrink: 0;
+}
+
+.code-editor .cm-line.cc-diagnostic-incorrect {
+  background: #f8717126;
+  box-shadow: inset 3px 0 #f87171;
+  cursor: pointer;
+}
+
+.code-editor .cm-line.cc-diagnostic-warning {
+  background: #facc1526;
+  box-shadow: inset 3px 0 #facc15;
+  cursor: pointer;
+}
+
+.code-editor .cm-line.cc-diagnostic-simplification {
+  background: #60a5fa26;
+  box-shadow: inset 3px 0 #60a5fa;
+  cursor: pointer;
+}
+
+.code-editor .cm-line.cc-diagnostic-learning {
+  background: #a78bfa26;
+  box-shadow: inset 3px 0 #a78bfa;
+  cursor: pointer;
+}
+
+.analysis-status {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 0;
+}
+
+.diagnostic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diagnostic-item {
+  background: var(--background);
+  color: var(--diagnostic-color);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.diagnostic-item:hover,
+.diagnostic-item[aria-pressed="true"] {
+  border-color: var(--diagnostic-color);
+}
+
+.diagnostic-detail {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--diagnostic-color);
+  border-radius: 10px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.diagnostic-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--diagnostic-color);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.close-button {
+  display: inline-flex;
+  padding: 6px;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+}
+
+.close-button:hover {
+  background: var(--border);
+}
+
+.diagnostic-detail h3 {
+  margin: 0 0 12px;
+}
+
+.diagnostic-detail p {
+  line-height: 1.7;
+}
+
+.learning-detail {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 18px;
+}
+
+.learning-detail h4 {
+  margin: 0 0 12px;
+  color: var(--mint);
+}
+
+.learning-detail pre {
+  background: #071020;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.7;
+}

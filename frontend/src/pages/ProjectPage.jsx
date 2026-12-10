@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import CodeMirror from '@uiw/react-codemirror'
-import { python } from '@codemirror/lang-python'
+import AnalysisEditor from '../features/workspace/AnalysisEditor'
 
 import {
   ArrowLeft,
@@ -13,7 +12,6 @@ import {
 
 import { api } from '../api/client'
 
-const extensions = [python()]
 
 const emptyDraft = {
   id: null,
@@ -324,22 +322,18 @@ function ProjectWorkspace({ projectId, onLogout }) {
                   </span>
                 </div>
 
-                <div className="code-editor">
-                  <CodeMirror
-                    value={draft.code}
-                    height="420px"
-                    theme="dark"
-                    extensions={extensions}
-                    editable={!busy}
-                    readOnly={busy}
-                    onChange={code =>
-                      setDraft(previous => ({
-                        ...previous,
-                        code,
-                      }))
-                    }
-                  />
-                </div>
+                <AnalysisEditor
+                  key={draft.id ?? 'new'}
+                  code={draft.code}
+                  disabled={busy}
+                  onUnauthorized={onLogout}
+                  onChange={code =>
+                    setDraft(previous => ({
+                      ...previous,
+                      code,
+                    }))
+                  }
+                />
 
                 <p className="save-status" role="status">
                   {busy
