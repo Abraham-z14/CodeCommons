@@ -27,6 +27,8 @@ def create_app(test_config=None):
         if not app.config.get(setting):
             raise RuntimeError(f"Missing configuration: {setting}")
 
+    from . import models
+
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
