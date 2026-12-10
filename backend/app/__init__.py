@@ -49,4 +49,11 @@ def create_app(test_config=None):
         url_prefix="/api/projects"
     )
 
+    from .routes.snippets import snippets_bp
+
+    app.register_blueprint(
+        snippets_bp,
+        url_prefix="/api/projects/<int:project_id>/snippets"
+    )
+
     return app
