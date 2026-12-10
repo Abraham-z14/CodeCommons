@@ -25,6 +25,24 @@ def diagnostic(
     }
 
 
+def syntax_example(error):
+    message = error.msg
+
+    if "'(' was never closed" in message:
+        return 'print("Hello")'
+
+    if (
+        "expected ':'" in message
+        or "expected an indented block" in message
+    ):
+        return 'if True:\n    print("Ready")'
+
+    if "'return' outside function" in message:
+        return 'def answer():\n    return 42'
+
+    return ""
+
+
 def analyze_python(code):
     diagnostics = []
 
@@ -43,7 +61,8 @@ def analyze_python(code):
             error.end_lineno or line,
             "Python syntax error",
             error.msg,
-            "Examine the indicated line and the surrounding syntax."
+            "Examine the indicated line and the surrounding syntax.",
+            syntax_example(error)
         ))
 
         return {

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import { api } from '../../api/client'
+import Demonstration from './Demonstration'
 
 const categories = {
   incorrect: 'Incorrect',
@@ -32,6 +33,7 @@ function newSelection(id) {
     explained: false,
     hint: false,
     example: false,
+    demonstration: false,
   }
 }
 
@@ -375,6 +377,22 @@ export default function AnalysisEditor({
                   <button
                     type="button"
                     className="secondary-button icon-button"
+                    aria-expanded={selection.demonstration}
+                    onClick={() => setSelection(previous => ({
+                      ...previous,
+                      demonstration: !previous.demonstration,
+                    }))}
+                  >
+                    {selection.demonstration
+                      ? 'Close demonstration'
+                      : 'Watch demonstration'}
+                  </button>
+                )}
+
+                {selected.example && (
+                  <button
+                    type="button"
+                    className="secondary-button icon-button"
                     aria-expanded={selection.example}
                     onClick={() => setSelection(previous => ({
                       ...previous,
@@ -402,6 +420,22 @@ export default function AnalysisEditor({
                   <h4>Hint</h4>
                   <p>{selected.hint}</p>
                 </div>
+              )}
+
+              {selection.demonstration && selected.example && (
+                <Demonstration
+                  key={selected.id}
+                  title={selected.title}
+                  original={code
+                    .replace(/\r\n?/g, '\n')
+                    .split('\n')
+                    .slice(
+                      Math.max(0, selected.line - 1),
+                      Math.max(selected.line, selected.end_line)
+                    )
+                    .join('\n')}
+                  example={selected.example}
+                />
               )}
 
               {selection.example && selected.example && (

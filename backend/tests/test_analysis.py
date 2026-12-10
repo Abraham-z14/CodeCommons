@@ -164,3 +164,39 @@ def test_analysis_csrf_protection(app):
     )
 
     assert response.status_code == 400
+
+
+def test_common_syntax_error_examples(app):
+    client = authenticated_client(app)
+
+    cases = [
+        (
+            'print("Hello"',
+            'print("Hello")'
+        ),
+        (
+            'if True\n    pass',
+            'if True:\n    print("Ready")'
+        ),
+        (
+            'return 42',
+            'def answer():\n    return 42'
+        ),
+    ]
+
+    for code, expected in cases:
+        response = analyze(client, code)
+        result = response.get_json()
+
+        assert response.status_code == 200
+        assert result["syntax_valid"] is False
+        assert result["diagnostics"][0]["example"] == expected
+
+
+def test_unknown_syntax_error_has_no_guessed_example(app):
+    client = authenticated_client(app)
+
+    response = analyze(client, "x =")
+
+    assert response.status_code == 200
+    assert response.get_json()["diagnostics"][0]["example"] == ""
