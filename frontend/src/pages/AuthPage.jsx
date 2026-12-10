@@ -159,6 +159,14 @@ export default function AuthPage({ mode, onLogin }) {
           </button>
         </form>
 
+        {!registering && (
+          <p className="forgot-link">
+            <Link to="/recover">
+              Forgot password or username?
+            </Link>
+          </p>
+        )}
+
         <p className="auth-switch">
           {registering
             ? 'Already registered? '

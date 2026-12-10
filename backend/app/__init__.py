@@ -20,6 +20,10 @@ def create_app(test_config=None):
         SESSION_COOKIE_SAMESITE="Lax",
     )
 
+    app.config["RECOVERY_MAIL_MODE"] = os.getenv(
+        "RECOVERY_MAIL_MODE", "disabled"
+    )
+
     if test_config is not None:
         app.config.update(test_config)
 
@@ -54,6 +58,13 @@ def create_app(test_config=None):
     app.register_blueprint(
         snippets_bp,
         url_prefix="/api/projects/<int:project_id>/snippets"
+    )
+
+    from .routes.recovery import recovery_bp
+
+    app.register_blueprint(
+        recovery_bp,
+        url_prefix="/api/auth"
     )
 
     return app

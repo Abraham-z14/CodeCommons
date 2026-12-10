@@ -4,6 +4,8 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
+import RecoveryPage from './pages/RecoveryPage'
+import ResetPasswordPage from './pages/ResetPasswordPage'
 
 export default function App() {
   const [session, setSession] = useState({
@@ -66,6 +68,18 @@ export default function App() {
         </main>
       ) : (
         <Routes>
+          <Route
+            path="/recover"
+            element={<RecoveryPage />}
+          />
+
+          <Route
+            path="/reset-password"
+            element={
+              <ResetPasswordPage onReset={handleLogout} />
+            }
+          />
+
           <Route
             path="/"
             element={

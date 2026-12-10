@@ -14,6 +14,7 @@ flask-wtf = "*"
 
 [dev-packages]
 pytest = "*"
+aiosmtpd = "*"
 
 [requires]
 python_version = "3.12"
