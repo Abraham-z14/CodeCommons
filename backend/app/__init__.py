@@ -1,0 +1,39 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from flask import Flask
+
+from .extensions import db, migrate, login_manager, csrf
+
+
+def create_app(test_config=None):
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+    app = Flask(__name__)
+
+    app.config.from_mapping(
+        SECRET_KEY=os.getenv("SECRET_KEY"),
+        SQLALCHEMY_DATABASE_URI=os.getenv("DATABASE_URL"),
+        SQLALCHEMY_TRACK_MODIFICATIONS=False,
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+    )
+
+    if test_config is not None:
+        app.config.update(test_config)
+
+    for setting in ("SECRET_KEY", "SQLALCHEMY_DATABASE_URI"):
+        if not app.config.get(setting):
+            raise RuntimeError(f"Missing configuration: {setting}")
+
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+
+    from .routes.health import health_bp
+
+    app.register_blueprint(health_bp, url_prefix="/api")
+
+    return app
