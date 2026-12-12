@@ -1,0 +1,109 @@
+# CodeCommons API Reference
+
+Base URL: http://127.0.0.1:5000/api
+
+The React development server proxies API requests
+through http://127.0.0.1:5173/api.
+
+## Authentication
+
+CodeCommons uses cookie-based sessions.
+Protected endpoints require an authenticated user.
+State-changing requests require a valid CSRF token
+in the X-CSRFToken header.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /health | Application and database health |
+| GET | /auth/csrf | Retrieve CSRF token |
+| POST | /auth/register | Register an account |
+| POST | /auth/login | Authenticate a user |
+| GET | /auth/me | Retrieve current user |
+| POST | /auth/logout | End current session |
+| POST | /auth/forgot-username | Request username recovery |
+| POST | /auth/forgot-password | Request password reset |
+| POST | /auth/reset-password | Reset password |
+
+## Projects
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /projects | List personal projects |
+| POST | /projects | Create a project |
+| GET | /projects/{project_id} | Retrieve a project |
+| PATCH | /projects/{project_id} | Update a project |
+| DELETE | /projects/{project_id} | Delete a project |
+
+## Code Snippets
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /projects/{project_id}/snippets | List snippets |
+| POST | /projects/{project_id}/snippets | Create a snippet |
+| GET | /projects/{project_id}/snippets/{snippet_id} | Retrieve a snippet |
+| PATCH | /projects/{project_id}/snippets/{snippet_id} | Update a snippet |
+| DELETE | /projects/{project_id}/snippets/{snippet_id} | Delete a snippet |
+
+## Code Analysis
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| POST | /analysis | Analyze Python code |
+
+Example JSON request:
+
+    {
+      "language": "python",
+      "code": "print('Hello')"
+    }
+
+Analysis uses Python's abstract syntax tree.
+Submitted code is never executed.
+
+## Practice Mode
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /practice | Retrieve exercises and progress |
+| POST | /practice/{exercise_id}/attempts | Submit an attempt |
+| GET | /practice/history | Retrieve recent attempt history |
+
+Example practice submission:
+
+    {
+      "code": "from math import sqrt\nresult = sqrt(25)",
+      "used_hint": false
+    }
+
+Exercise ID: understand-imports
+
+Scores are calculated on the server.
+Each uniquely completed exercise awards 10 XP.
+Using hints does not reduce XP.
+
+## HTTP Status Codes
+
+- 200: Successful request
+- 201: Resource or attempt created
+- 202: Recovery request accepted
+- 204: Resource deleted
+- 400: Invalid request or CSRF token
+- 401: Authentication required or unsuccessful
+- 404: Resource unavailable or not found
+- 409: Registration conflict
+- 429: Recovery rate limit reached
+- 503: Service unavailable
+
+## Resource Ownership
+
+Users may only access their own projects,
+snippets, and practice progress.
+
+## Limitations
+
+Account recovery uses a local development
+mail service.
+
+The analyzer and practice grader use curated
+structural rules, not unrestricted code execution
+or generative AI.
