@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import CodeMirror from '../../components/ThemedCodeMirror'
 import { python } from '@codemirror/lang-python'
 import { Decoration, EditorView } from '@codemirror/view'
@@ -8,6 +8,7 @@ import {
   X,
   Lightbulb,
   BookOpen,
+  ArrowUp,
 } from 'lucide-react'
 
 import { api } from '../../api/client'
@@ -27,9 +28,11 @@ const priority = {
   learning: 3,
 }
 
-function newSelection(id) {
+function newSelection(id, line) {
   return {
     id,
+    line,
+    scrollRequest: { id, line },
     explained: false,
     hint: false,
     example: false,
@@ -57,6 +60,48 @@ export default function AnalysisEditor({
   const [error, setError] = useState('')
 
   const requestRef = useRef(null)
+  const editorRef = useRef(null)
+  const diagnosticRef = useRef(null)
+
+  const selectFinding = useCallback((id, line) => {
+    setSelection(newSelection(id, line))
+  }, [])
+
+  const scrollRequest = selection?.scrollRequest
+
+  useEffect(() => {
+    if (!scrollRequest) return
+
+    let secondFrame
+
+    const firstFrame = window.requestAnimationFrame(() => {
+      secondFrame = window.requestAnimationFrame(() => {
+        const panel = diagnosticRef.current
+
+        if (!panel) return
+
+        const reducedMotion = window.matchMedia(
+          '(prefers-reduced-motion: reduce)'
+        ).matches
+
+        panel.focus({ preventScroll: true })
+
+        panel.scrollIntoView({
+          behavior: reducedMotion ? 'instant' : 'smooth',
+          block: 'start',
+          inline: 'nearest',
+        })
+      })
+    })
+
+    return () => {
+      window.cancelAnimationFrame(firstFrame)
+
+      if (secondFrame !== undefined) {
+        window.cancelAnimationFrame(secondFrame)
+      }
+    }
+  }, [scrollRequest])
 
   useEffect(() => {
     return () => requestRef.current?.abort()
@@ -139,13 +184,13 @@ export default function AnalysisEditor({
         })
 
         if (item) {
-          setSelection(newSelection(item.id))
+          selectFinding(item.id, number)
         }
 
         return false
       },
     }),
-  ], [active, visible])
+  ], [active, visible, selectFinding])
 
   function clearAnalysis() {
     requestRef.current?.abort()
@@ -207,6 +252,40 @@ export default function AnalysisEditor({
     }
   }
 
+  function returnToCode() {
+    const view = editorRef.current?.view
+
+    if (!view || !selected) return
+
+    const number = Math.max(
+      1,
+      Math.min(
+        selection.line ?? selected.line,
+        view.state.doc.lines
+      )
+    )
+
+    const position = view.state.doc.line(number).from
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+
+    view.focus()
+
+    view.dispatch({
+      effects: EditorView.scrollIntoView(
+        position,
+        { y: 'center' }
+      ),
+    })
+
+    view.dom.scrollIntoView({
+      behavior: reducedMotion ? 'instant' : 'smooth',
+      block: 'start',
+    })
+  }
+
   function dismissSelected() {
     setDismissed(previous => [
       ...previous,
@@ -255,6 +334,7 @@ export default function AnalysisEditor({
 
       <div className="code-editor">
         <CodeMirror
+          ref={editorRef}
           value={code}
           height="420px"
           extensions={extensions}
@@ -295,7 +375,7 @@ export default function AnalysisEditor({
               }
               aria-pressed={selection?.id === item.id}
               onClick={() =>
-                setSelection(newSelection(item.id))
+                selectFinding(item.id, item.line)
               }
             >
               <span className="diagnostic-dot" />
@@ -310,10 +390,17 @@ export default function AnalysisEditor({
 
       {selected && (
         <section
+          ref={diagnosticRef}
+          tabIndex={-1}
+          aria-label="Selected code diagnostic"
           className={`diagnostic-detail ${selected.category}`}
         >
           <div className="diagnostic-heading">
-            <strong>{categories[selected.category]}</strong>
+            <strong>
+              {categories[selected.category]}
+              {' · Line '}
+              {selection.line ?? selected.line}
+            </strong>
 
             <button
               type="button"
@@ -451,6 +538,17 @@ export default function AnalysisEditor({
               )}
             </>
           )}
+
+          <div className="diagnostic-return">
+            <button
+              type="button"
+              className="secondary-button icon-button"
+              onClick={returnToCode}
+            >
+              <ArrowUp size={17} />
+              Return to code
+            </button>
+          </div>
         </section>
       )}
     </div>
