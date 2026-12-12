@@ -57,6 +57,36 @@ Using hints does not reduce earned experience.
 Lower subsequent scores do not erase previous
 achievements.
 
+## Application Screenshots
+
+### Authentication
+
+![Authentication](docs/screenshots/01-login.png)
+
+### Project Dashboard
+
+![Project Dashboard](docs/screenshots/02-dashboard.png)
+
+### Interactive Code Workspace
+
+![Interactive Code Workspace](docs/screenshots/03-workspace.png)
+
+### Animated Learning Demonstrations
+
+![Animated Learning Demonstrations](docs/screenshots/04-demonstration.png)
+
+### Practice Mode
+
+![Practice Mode](docs/screenshots/05-practice.png)
+
+### Learning Progress
+
+![Learning Progress](docs/screenshots/06-progress.png)
+
+### Syntax Error Diagnostics
+
+![Syntax Error Diagnostics](docs/screenshots/07-syntax-error.png)
+
 ## Technology Stack
 
 ### Frontend
