@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AnalysisEditor from '../features/workspace/AnalysisEditor'
 
@@ -8,6 +8,7 @@ import {
   Save,
   Trash2,
   FileCode,
+  Upload,
 } from 'lucide-react'
 
 import { api } from '../api/client'
@@ -46,6 +47,8 @@ function ProjectWorkspace({
   const [project, setProject] = useState(null)
   const [snippets, setSnippets] = useState([])
   const [draft, setDraft] = useState(emptyDraft)
+  const [editorRevision, setEditorRevision] = useState(0)
+  const fileInputRef = useRef(null)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -116,6 +119,75 @@ function ProjectWorkspace({
 
     setDraft(emptyDraft)
     setError('')
+  }
+
+  async function importPythonFile(event) {
+    const file = event.target.files?.[0]
+
+    event.target.value = ''
+
+    if (!file || busy) return
+
+    setError('')
+
+    if (!file.name.toLowerCase().endsWith('.py')) {
+      setError('Please select a Python (.py) file.')
+      return
+    }
+
+    if (file.name.length > 120) {
+      setError('The filename must not exceed 120 characters.')
+      return
+    }
+
+    if (file.size > 200003) {
+      setError('This file exceeds the supported import size.')
+      return
+    }
+
+    setBusy(true)
+
+    try {
+      const buffer = await file.arrayBuffer()
+
+      let code
+
+      try {
+        code = new TextDecoder(
+          'utf-8', { fatal: true }
+        ).decode(buffer)
+      } catch {
+        setError('Please import a UTF-8 encoded Python file.')
+        return
+      }
+
+      if (code.length > 50000) {
+        setError(
+          'Python files must not exceed 50,000 characters.'
+        )
+        return
+      }
+
+      if (code.includes(String.fromCharCode(0))) {
+        setError('This file contains unsupported binary data.')
+        return
+      }
+
+      if (!confirmDiscard()) return
+
+      setDraft({
+        id: null,
+        title: file.name,
+        code,
+      })
+
+      setEditorRevision(previous => previous + 1)
+
+    } catch {
+      setError('Unable to read the selected Python file.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   function handleError(err) {
@@ -245,6 +317,25 @@ function ProjectWorkspace({
                 New snippet
               </button>
 
+              <button
+                type="button"
+                className="secondary-button icon-button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={busy}
+              >
+                <Upload size={17} />
+                Import .py
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".py"
+                onChange={importPythonFile}
+                disabled={busy}
+                hidden
+              />
+
               {snippets.length === 0 && (
                 <p className="muted">
                   No saved snippets yet.
@@ -320,7 +411,7 @@ function ProjectWorkspace({
                 </div>
 
                 <AnalysisEditor
-                  key={draft.id ?? 'new'}
+                  key={`${draft.id ?? 'new'}:${editorRevision}`}
                   code={draft.code}
                   disabled={busy}
                   onUnauthorized={onLogout}
