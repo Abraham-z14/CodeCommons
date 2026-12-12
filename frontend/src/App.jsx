@@ -9,7 +9,7 @@ import {
   useLocation,
 } from 'react-router-dom'
 
-import { FolderCode, GraduationCap } from 'lucide-react'
+import { FolderCode, GraduationCap, NotebookPen } from 'lucide-react'
 
 import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
@@ -23,6 +23,7 @@ import ResetPasswordPage from './pages/ResetPasswordPage'
 
 const ProjectPage = lazy(() => import('./pages/ProjectPage'))
 const PracticePage = lazy(() => import('./pages/PracticePage'))
+const JournalPage = lazy(() => import('./pages/JournalPage'))
 
 export default function App() {
   const { pathname } = useLocation()
@@ -169,6 +170,17 @@ export default function App() {
               <GraduationCap size={19} />
               Practice Mode
             </NavLink>
+
+            <NavLink
+              to="/journal"
+              onClick={handleHeaderNavigation}
+              className={({ isActive }) =>
+                `global-nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              <NotebookPen size={18} />
+              Journal
+            </NavLink>
           </nav>
         )}
         {user && !loading && (
@@ -279,6 +291,18 @@ export default function App() {
             element={
               user
                 ? <PracticePage
+                    onLogout={handleLogout}
+                    registerNavigationGuard={registerNavigationGuard}
+                  />
+                : <Navigate to="/login" replace />
+            }
+          />
+
+          <Route
+            path="/journal"
+            element={
+              user
+                ? <JournalPage
                     onLogout={handleLogout}
                     registerNavigationGuard={registerNavigationGuard}
                   />
