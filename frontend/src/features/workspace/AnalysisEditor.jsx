@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import CodeMirror from '@uiw/react-codemirror'
+import CodeMirror from '../../components/ThemedCodeMirror'
 import { python } from '@codemirror/lang-python'
 import { Decoration, EditorView } from '@codemirror/view'
 
@@ -257,7 +257,6 @@ export default function AnalysisEditor({
         <CodeMirror
           value={code}
           height="420px"
-          theme="dark"
           extensions={extensions}
           editable={!disabled}
           readOnly={disabled}

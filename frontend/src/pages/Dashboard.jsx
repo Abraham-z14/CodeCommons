@@ -6,12 +6,16 @@ import {
   Plus,
   Pencil,
   Trash2,
-  LogOut,
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import useNavigationGuard from '../hooks/useNavigationGuard'
 
-export default function Dashboard({ user, onLogout }) {
+export default function Dashboard({
+  user,
+  onLogout,
+  registerNavigationGuard,
+}) {
   const [projects, setProjects] = useState([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -22,6 +26,22 @@ export default function Dashboard({ user, onLogout }) {
   const [editingId, setEditingId] = useState(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
+
+  const editingProject = projects.find(
+    project => project.id === editingId
+  )
+
+  const dirty = formOpen && (
+    name !== (editingProject?.name ?? '') ||
+    description !== (editingProject?.description ?? '')
+  )
+
+  useNavigationGuard(
+    registerNavigationGuard,
+    dirty,
+    busy,
+    'Discard your unsaved project changes?'
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -147,23 +167,6 @@ export default function Dashboard({ user, onLogout }) {
     }
   }
 
-  async function handleLogout() {
-    setBusy(true)
-    setError('')
-
-    try {
-      await api('/auth/logout', { method: 'POST' })
-      onLogout()
-    } catch (err) {
-      if (err.status === 401) {
-        onLogout()
-      } else {
-        setError(err.message)
-      }
-    } finally {
-      setBusy(false)
-    }
-  }
 
   return (
     <main className="dashboard">
@@ -178,14 +181,6 @@ export default function Dashboard({ user, onLogout }) {
           </p>
         </div>
 
-        <button
-          className="secondary-button icon-button"
-          onClick={handleLogout}
-          disabled={busy}
-        >
-          <LogOut size={17} />
-          Sign out
-        </button>
       </div>
 
       {error && (

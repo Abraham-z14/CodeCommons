@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import CodeMirror from '@uiw/react-codemirror'
+import CodeMirror from '../components/ThemedCodeMirror'
 import { python } from '@codemirror/lang-python'
 
 import {
@@ -336,7 +336,6 @@ function ExerciseEditor({
         <CodeMirror
           value={code}
           height="280px"
-          theme="dark"
           extensions={extensions}
           editable={!busy}
           readOnly={busy}

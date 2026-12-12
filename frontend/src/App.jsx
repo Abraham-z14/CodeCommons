@@ -15,6 +15,8 @@ import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
 import LoadingScreen from './components/LoadingScreen'
+import ProfileMenu from './components/ProfileMenu'
+import ProfilePage from './pages/ProfilePage'
 
 import RecoveryPage from './pages/RecoveryPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
@@ -24,6 +26,7 @@ const PracticePage = lazy(() => import('./pages/PracticePage'))
 
 export default function App() {
   const { pathname } = useLocation()
+  const [signingOut, setSigningOut] = useState(false)
 
   const [session, setSession] = useState({
     loading: true,
@@ -55,9 +58,9 @@ export default function App() {
     setSession({ loading: false, user, error: '' })
   }
 
-  function handleLogout() {
+  const handleLogout = useCallback(() => {
     setSession({ loading: false, user: null, error: '' })
-  }
+  }, [])
 
   const navigationGuard = useRef(null)
 
@@ -71,7 +74,35 @@ export default function App() {
     }
   }, [])
 
+  async function handleSignOut() {
+    if (signingOut) return
+
+    if (navigationGuard.current?.() === false) {
+      return
+    }
+
+    setSigningOut(true)
+
+    try {
+      await api('/auth/logout', { method: 'POST' })
+      handleLogout()
+    } catch (err) {
+      if (err.status === 401) {
+        handleLogout()
+      } else {
+        throw err
+      }
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
   function handleHeaderNavigation(event) {
+    if (signingOut) {
+      event.preventDefault()
+      return
+    }
+
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -140,6 +171,15 @@ export default function App() {
             </NavLink>
           </nav>
         )}
+        {user && !loading && (
+          <ProfileMenu
+            key={pathname}
+            user={user}
+            onNavigate={handleHeaderNavigation}
+            onSignOut={handleSignOut}
+            signingOut={signingOut}
+          />
+        )}
       </header>
 
       {loading ? (
@@ -155,7 +195,11 @@ export default function App() {
         <Suspense fallback={
           <LoadingScreen message="Preparing your workspace" />
         }>
-          <div key={pathname} className="cc-route-transition">
+          <div
+            key={pathname}
+            className="cc-route-transition"
+            inert={signingOut}
+          >
           <Routes>
           <Route
             path="/recover"
@@ -212,6 +256,7 @@ export default function App() {
                 ? <Dashboard
                     user={user}
                     onLogout={handleLogout}
+                    registerNavigationGuard={registerNavigationGuard}
                   />
                 : <Navigate to="/login" replace />
             }
@@ -236,6 +281,18 @@ export default function App() {
                 ? <PracticePage
                     onLogout={handleLogout}
                     registerNavigationGuard={registerNavigationGuard}
+                  />
+                : <Navigate to="/login" replace />
+            }
+          />
+
+          <Route
+            path="/profile"
+            element={
+              user
+                ? <ProfilePage
+                    user={user}
+                    onLogout={handleLogout}
                   />
                 : <Navigate to="/login" replace />
             }
