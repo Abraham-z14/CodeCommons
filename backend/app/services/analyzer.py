@@ -13,6 +13,8 @@ def diagnostic(
     explanation,
     hint,
     example="",
+    *,
+    analogy="",
 ):
     return {
         "category": category,
@@ -22,6 +24,7 @@ def diagnostic(
         "explanation": explanation,
         "hint": hint,
         "example": example,
+        "analogy": analogy,
     }
 
 
@@ -43,6 +46,44 @@ def syntax_example(error):
     return ""
 
 
+def syntax_analogy(error):
+    message = error.msg
+
+    if "'(' was never closed" in message:
+        return (
+            "Imagine opening a door and forgetting to close it. "
+            "Python expects an opening parenthesis to have "
+            "a matching closing parenthesis."
+        )
+
+    if "expected ':'" in message:
+        return (
+            "Think of a recipe heading followed by instructions. "
+            "A colon marks where the heading ends and its "
+            "associated block of instructions begins."
+        )
+
+    if isinstance(error, IndentationError):
+        return (
+            "Imagine organizing an outline. Indentation shows "
+            "which instructions belong under each heading. "
+            "Python uses indentation to identify those groups."
+        )
+
+    if "'return' outside function" in message:
+        return (
+            "Imagine returning a package without an established "
+            "sender. A return statement sends a result back "
+            "to the caller of a function."
+        )
+
+    return (
+        "Python has grammar rules, just like a spoken language. "
+        "Even when your intention makes sense, the instructions "
+        "must follow those rules before Python can understand them."
+    )
+
+
 def analyze_python(code):
     diagnostics = []
 
@@ -62,7 +103,8 @@ def analyze_python(code):
             "Python syntax error",
             error.msg,
             "Examine the indicated line and the surrounding syntax.",
-            syntax_example(error)
+            syntax_example(error),
+            analogy=syntax_analogy(error)
         ))
 
         return {
@@ -88,7 +130,8 @@ def analyze_python(code):
                     "hide failures or prevent normal interruption."
                 ),
                 "Consider which specific exceptions you expect.",
-                "try:\n    number = int(value)\nexcept ValueError:\n    print('Invalid number')"
+                "try:\n    number = int(value)\nexcept ValueError:\n    print('Invalid number')",
+                analogy='Imagine a mechanic responding to every dashboard warning in exactly the same way. Low fuel, overheating, and engine failure need different responses. Catching every exception without distinction can hide important problems.'
             ))
 
         # Mutable default arguments
@@ -121,7 +164,8 @@ def analyze_python(code):
                             "retain changes between calls."
                         ),
                         "Consider creating a fresh object inside the function.",
-                        "def collect(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items"
+                        "def collect(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items",
+                        analogy='Imagine a grocery store giving every customer the same shopping basket without emptying it. Each customer may inherit items left behind by previous customers. A mutable default argument can retain changes in the same way between function calls.'
                     ))
 
         # Explicit Boolean return branches
@@ -150,7 +194,8 @@ def analyze_python(code):
                             "express the same intention more clearly."
                         ),
                         "Explore bool() and how Python evaluates truthiness.",
-                        "def is_ready(value):\n    return bool(value)"
+                        "def is_ready(value):\n    return bool(value)",
+                        analogy='Imagine asking whether a light is on, receiving a yes or no answer, and then asking someone else to repeat that answer. The extra step adds little value. A direct Boolean conversion expresses the same result without unnecessary branches.'
                     ))
 
         # Wildcard imports
@@ -168,7 +213,8 @@ def analyze_python(code):
                         "easier to understand and trace."
                     ),
                     "Explore how modules and namespaces work.",
-                    "from math import sqrt\n\nprint(sqrt(25))"
+                    "from math import sqrt\n\nprint(sqrt(25))",
+                    analogy='Imagine emptying an entire toolbox onto your workbench when you only need a screwdriver. The extra tools make it harder to see what you actually need. Explicit imports keep your dependencies clearer and reduce the risk of conflicting names.'
                 ))
 
     diagnostics.sort(key=lambda item: (

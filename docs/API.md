@@ -107,3 +107,16 @@ mail service.
 The analyzer and practice grader use curated
 structural rules, not unrestricted code execution
 or generative AI.
+
+## Analogy-based educational assistance
+
+The `POST /api/analysis` endpoint includes an `analogy`
+string in each diagnostic response.
+
+Analogies provide optional real-world comparisons for
+supported Python diagnostic rules and syntax errors.
+They are curated educational content, not AI-generated
+responses, and do not modify or execute submitted code.
+
+The existing explanation, hint, and example fields
+remain unchanged.

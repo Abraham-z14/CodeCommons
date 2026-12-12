@@ -1552,3 +1552,29 @@ input, textarea {
     order: 3;
   }
 }
+
+/* Analogy-based learning */
+
+.analogy-detail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lavender);
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.analogy-detail h4 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--lavender);
+}
+
+.analogy-detail p {
+  line-height: 1.8;
+}
+
+.analogy-detail small {
+  display: block;
+  line-height: 1.5;
+}

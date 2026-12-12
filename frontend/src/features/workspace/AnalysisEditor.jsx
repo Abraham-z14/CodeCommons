@@ -8,6 +8,7 @@ import {
   X,
   Lightbulb,
   BookOpen,
+  Brain,
   ArrowUp,
 } from 'lucide-react'
 
@@ -35,6 +36,7 @@ function newSelection(id, line) {
     scrollRequest: { id, line },
     explained: false,
     hint: false,
+    analogy: false,
     example: false,
     demonstration: false,
   }
@@ -459,6 +461,23 @@ export default function AnalysisEditor({
                   {selection.hint ? 'Hide hint' : 'Show hint'}
                 </button>
 
+                {selected.analogy && (
+                  <button
+                    type="button"
+                    className="secondary-button icon-button"
+                    aria-expanded={selection.analogy}
+                    onClick={() => setSelection(previous => ({
+                      ...previous,
+                      analogy: !previous.analogy,
+                    }))}
+                  >
+                    <Brain size={16} />
+                    {selection.analogy
+                      ? 'Hide analogy'
+                      : 'Show analogy'}
+                  </button>
+                )}
+
                 {selected.example && (
                   <button
                     type="button"
@@ -500,6 +519,22 @@ export default function AnalysisEditor({
                   Ignore
                 </button>
               </div>
+
+              {selection.analogy && selected.analogy && (
+                <div className="learning-detail analogy-detail">
+                  <h4>
+                    <Brain size={18} />
+                    Think of it this way
+                  </h4>
+
+                  <p>{selected.analogy}</p>
+
+                  <small>
+                    A real-world comparison to help you
+                    understand the programming concept.
+                  </small>
+                </div>
+              )}
 
               {selection.hint && (
                 <div className="learning-detail">

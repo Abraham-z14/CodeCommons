@@ -24,7 +24,7 @@ demonstrations, and focused coding exercises.
 - Interactive Python code editor
 - Static code analysis
 - Color-coded diagnostic highlighting
-- Progressive explanations and optional hints
+- Progressive explanations, optional hints, and real-world analogies
 - Animated educational code demonstrations
 - Eight curated Python practice exercises
 - Partial-credit answer validation
@@ -190,7 +190,7 @@ From the backend directory:
 
     pipenv run python -m pytest -q
 
-The MVP has passed 91 automated backend tests.
+CodeCommons has passed 101 automated backend tests.
 
 From the frontend directory:
 
