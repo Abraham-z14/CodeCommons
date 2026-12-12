@@ -1,3 +1,4 @@
+from .journal_entry import JournalEntry
 from .practice_attempt import PracticeAttempt
 from .user import User
 from .project import Project
@@ -12,3 +13,5 @@ __all__ = [
 ]
 
 __all__.append("PracticeAttempt")
+
+__all__.append("JournalEntry")

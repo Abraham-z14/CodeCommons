@@ -81,4 +81,11 @@ def create_app(test_config=None):
         url_prefix="/api"
     )
 
+    from .routes.journal import journal_bp
+
+    app.register_blueprint(
+        journal_bp,
+        url_prefix="/api/journal"
+    )
+
     return app

@@ -24,6 +24,12 @@ class User(UserMixin, db.Model):
         cascade="all, delete-orphan"
     )
 
+    journal_entries = db.relationship(
+        "JournalEntry",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
     session_version = db.Column(
         db.Integer,
         nullable=False,
