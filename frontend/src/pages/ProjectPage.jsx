@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import useNavigationGuard from '../hooks/useNavigationGuard'
 
 
 const emptyDraft = {
@@ -19,19 +20,27 @@ const emptyDraft = {
   code: '',
 }
 
-export default function ProjectPage({ onLogout }) {
+export default function ProjectPage({
+  onLogout,
+  registerNavigationGuard,
+}) {
   const { projectId } = useParams()
 
   return (
     <ProjectWorkspace
       key={projectId}
       projectId={projectId}
+      registerNavigationGuard={registerNavigationGuard}
       onLogout={onLogout}
     />
   )
 }
 
-function ProjectWorkspace({ projectId, onLogout }) {
+function ProjectWorkspace({
+  projectId,
+  onLogout,
+  registerNavigationGuard,
+}) {
   const basePath = `/projects/${projectId}`
 
   const [project, setProject] = useState(null)
@@ -83,23 +92,11 @@ function ProjectWorkspace({ projectId, onLogout }) {
     return () => controller.abort()
   }, [basePath, onLogout])
 
-  useEffect(() => {
-    if (!dirty && !busy) return
-
-    function warnBeforeLeaving(event) {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-
-    window.addEventListener('beforeunload', warnBeforeLeaving)
-
-    return () => {
-      window.removeEventListener(
-        'beforeunload',
-        warnBeforeLeaving
-      )
-    }
-  }, [dirty, busy])
+  useNavigationGuard(
+    registerNavigationGuard,
+    dirty,
+    busy
+  )
 
   function confirmDiscard() {
     return !dirty || window.confirm(

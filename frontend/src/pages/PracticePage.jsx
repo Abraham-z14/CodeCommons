@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import useNavigationGuard from '../hooks/useNavigationGuard'
 import LearningProgress from '../features/practice/LearningProgress'
 
 const extensions = [python()]
@@ -26,7 +27,10 @@ const categories = {
   learning: { label: 'Understand', Icon: Brain },
 }
 
-export default function PracticePage({ onLogout }) {
+export default function PracticePage({
+  onLogout,
+  registerNavigationGuard,
+}) {
   const [exercises, setExercises] = useState([])
   const [selectedId, setSelectedId] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -150,6 +154,7 @@ export default function PracticePage({ onLogout }) {
               exercise={selected}
               onBack={() => setSelectedId(null)}
               onProgress={updateProgress}
+              registerNavigationGuard={registerNavigationGuard}
               onUnauthorized={onLogout}
             />
           ) : (
@@ -221,6 +226,7 @@ function ExerciseEditor({
   onBack,
   onProgress,
   onUnauthorized,
+  registerNavigationGuard,
 }) {
   const [code, setCode] = useState(exercise.starter_code)
   const [showHint, setShowHint] = useState(false)
@@ -230,6 +236,13 @@ function ExerciseEditor({
   const [error, setError] = useState('')
 
   const category = categories[exercise.category]
+
+  useNavigationGuard(
+    registerNavigationGuard,
+    !result && code !== exercise.starter_code,
+    busy,
+    'Leave this unfinished exercise?'
+  )
 
   function handleChange(value) {
     setCode(value)

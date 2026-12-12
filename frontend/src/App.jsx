@@ -1,6 +1,14 @@
 import { lazy, Suspense } from 'react'
-import { useEffect, useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, useState, useRef, useCallback } from 'react'
+import {
+  Routes,
+  Route,
+  Navigate,
+  Link,
+  NavLink,
+} from 'react-router-dom'
+
+import { FolderCode, GraduationCap } from 'lucide-react'
 
 import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
@@ -47,12 +55,48 @@ export default function App() {
     setSession({ loading: false, user: null, error: '' })
   }
 
+  const navigationGuard = useRef(null)
+
+  const registerNavigationGuard = useCallback(guard => {
+    navigationGuard.current = guard
+
+    return () => {
+      if (navigationGuard.current === guard) {
+        navigationGuard.current = null
+      }
+    }
+  }, [])
+
+  function handleHeaderNavigation(event) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return
+
+    if (
+      event.currentTarget.pathname === window.location.pathname
+    ) return
+
+    if (navigationGuard.current?.() === false) {
+      event.preventDefault()
+    }
+  }
+
   const { loading, user, error } = session
 
   return (
     <>
       <header className="site-header">
-        <div className="brand">
+        <Link
+          className="brand brand-home"
+          to={user ? '/dashboard' : '/login'}
+          onClick={handleHeaderNavigation}
+          aria-label="CodeCommons home"
+        >
           <span className="brand-mark" aria-hidden="true">
             <img
               className="codecommons-logo"
@@ -60,8 +104,38 @@ export default function App() {
               alt=""
             />
           </span>
+
           <span>CodeCommons</span>
-        </div>
+        </Link>
+
+        {user && !loading && (
+          <nav
+            className="global-navigation"
+            aria-label="Main navigation"
+          >
+            <NavLink
+              to="/dashboard"
+              onClick={handleHeaderNavigation}
+              className={({ isActive }) =>
+                `global-nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              <FolderCode size={18} />
+              Projects
+            </NavLink>
+
+            <NavLink
+              to="/practice"
+              onClick={handleHeaderNavigation}
+              className={({ isActive }) =>
+                `global-nav-link ${isActive ? 'active' : ''}`
+              }
+            >
+              <GraduationCap size={19} />
+              Practice Mode
+            </NavLink>
+          </nav>
+        )}
       </header>
 
       {loading ? (
@@ -146,7 +220,10 @@ export default function App() {
             path="/projects/:projectId"
             element={
               user
-                ? <ProjectPage onLogout={handleLogout} />
+                ? <ProjectPage
+                    onLogout={handleLogout}
+                    registerNavigationGuard={registerNavigationGuard}
+                  />
                 : <Navigate to="/login" replace />
             }
           />
@@ -155,7 +232,10 @@ export default function App() {
             path="/practice"
             element={
               user
-                ? <PracticePage onLogout={handleLogout} />
+                ? <PracticePage
+                    onLogout={handleLogout}
+                    registerNavigationGuard={registerNavigationGuard}
+                  />
                 : <Navigate to="/login" replace />
             }
           />
