@@ -6,6 +6,7 @@ import {
   Navigate,
   Link,
   NavLink,
+  useLocation,
 } from 'react-router-dom'
 
 import { FolderCode, GraduationCap } from 'lucide-react'
@@ -13,6 +14,7 @@ import { FolderCode, GraduationCap } from 'lucide-react'
 import { api } from './api/client'
 import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
+import LoadingScreen from './components/LoadingScreen'
 
 import RecoveryPage from './pages/RecoveryPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
@@ -21,6 +23,8 @@ const ProjectPage = lazy(() => import('./pages/ProjectPage'))
 const PracticePage = lazy(() => import('./pages/PracticePage'))
 
 export default function App() {
+  const { pathname } = useLocation()
+
   const [session, setSession] = useState({
     loading: true,
     user: null,
@@ -139,9 +143,7 @@ export default function App() {
       </header>
 
       {loading ? (
-        <main className="center-message" role="status">
-          Loading your workspace…
-        </main>
+        <LoadingScreen message="Initializing your workspace" />
       ) : error ? (
         <main className="center-message">
           <p className="error" role="alert">{error}</p>
@@ -151,10 +153,9 @@ export default function App() {
         </main>
       ) : (
         <Suspense fallback={
-          <main className="dashboard">
-            <p role="status">Loading your workspace...</p>
-          </main>
+          <LoadingScreen message="Preparing your workspace" />
         }>
+          <div key={pathname} className="cc-route-transition">
           <Routes>
           <Route
             path="/recover"
@@ -245,6 +246,7 @@ export default function App() {
             element={<Navigate to="/" replace />}
           />
         </Routes>
+          </div>
         </Suspense>
       )}
     </>
