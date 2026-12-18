@@ -108,6 +108,22 @@ educational assistance mandatory.
 
 ![Syntax Error Diagnostics](docs/screenshots/07-syntax-error.png)
 
+### Personal Learning Journal
+
+![Personal Learning Journal](docs/screenshots/08-journal.png)
+
+### Hint-First Educational Assistance
+
+![Hint-First Educational Assistance](docs/screenshots/09-hint-first.png)
+
+### Light Appearance
+
+![Light Appearance](docs/screenshots/10-light-mode.png)
+
+### Collection Pagination
+
+![Collection Pagination](docs/screenshots/11-pagination.png)
+
 ## Technology Stack
 
 ### Frontend
@@ -252,7 +268,7 @@ From the frontend directory:
 - Session revocation following password resets
 - Static analysis without executing submitted code
 - Private practice progress and journal entries
-- Server-side validation of imported and submitted code
+- Python file import validation and server-side request validation
 - Validated pagination parameters
 - Environment-based application configuration
 
