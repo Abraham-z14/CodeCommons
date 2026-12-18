@@ -8,8 +8,10 @@
 **For anyone, from anywhere, willing to learn.**
 
 CodeCommons is a full-stack programming education
-platform designed to help learners understand,
-improve, and practice their code.
+and productivity platform designed to help learners
+organize coding projects, understand their mistakes,
+practice programming concepts, and track their
+individual learning progress.
 
 Rather than automatically correcting mistakes,
 CodeCommons encourages independent problem-solving
@@ -19,19 +21,30 @@ demonstrations, and focused coding exercises.
 ## Features
 
 - User registration and session-based authentication
+- Learner profiles and personalized appearance settings
+- Dark, light, and automatic appearance modes
 - Local development account recovery
 - Personal projects and code snippet management
 - Interactive Python code editor
+- Validated Python source file importing
+- Unsaved changes protection
+- Diagnostic navigation and return-to-code controls
 - Static code analysis
 - Color-coded diagnostic highlighting
 - Progressive explanations, optional hints, and real-world analogies
+- Optional hint-first assistance before detailed explanations
 - Animated educational code demonstrations
 - Eight curated Python practice exercises
 - Partial-credit answer validation
 - Persistent experience points and learning progress
 - Practice history visualization
 - Rule-based adaptive practice recommendations
+- Private learning journal with six entry categories
+- Journal search, filtering, and learning reflection statistics
+- Server-side pagination for projects, snippets, journal entries,
+  and practice history
 - Responsive interface and route-level lazy loading
+- Branded loading experience and page transitions
 
 ## Diagnostic Categories
 
@@ -56,6 +69,14 @@ and practice at their own pace.
 Using hints does not reduce earned experience.
 Lower subsequent scores do not erase previous
 achievements.
+
+## Feedback-Driven Development
+
+Following MVP peer feedback, CodeCommons introduced
+a hint-first diagnostic workflow. Learners can request
+a small clue before viewing a detailed explanation,
+supporting independent problem-solving without making
+educational assistance mandatory.
 
 ## Application Screenshots
 
@@ -130,6 +151,25 @@ achievements.
     │       └── styles/
     └── README.md
 
+## Database Relationships
+
+- A user can own multiple projects.
+- A project can contain multiple code snippets.
+- A user can maintain multiple private journal entries.
+- A user can record multiple practice attempts.
+
+Projects, code snippets, and journal entries support
+full create, read, update, and delete operations.
+
+Authenticated API routes enforce resource ownership
+on the server.
+
+## API Documentation
+
+See the [REST API reference](docs/API.md) for endpoints,
+authentication requirements, pagination, journal filters,
+and response conventions.
+
 ## Getting Started
 
 Prerequisites:
@@ -190,7 +230,12 @@ From the backend directory:
 
     pipenv run python -m pytest -q
 
-CodeCommons has passed 101 automated backend tests.
+CodeCommons has passed 137 automated backend tests.
+
+Automated tests cover authentication, account recovery,
+database models, projects, snippets, static analysis,
+practice grading, journal functionality, pagination,
+validation, and cross-account access restrictions.
 
 From the frontend directory:
 
@@ -206,7 +251,10 @@ From the frontend directory:
 - Expiring, hashed password reset tokens
 - Session revocation following password resets
 - Static analysis without executing submitted code
-- Private practice progress
+- Private practice progress and journal entries
+- Server-side validation of imported and submitted code
+- Validated pagination parameters
+- Environment-based application configuration
 
 ## Current Limitations
 

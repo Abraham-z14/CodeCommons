@@ -28,7 +28,7 @@ in the X-CSRFToken header.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | /projects | List personal projects |
+| GET | /projects | List personal projects (paginated) |
 | POST | /projects | Create a project |
 | GET | /projects/{project_id} | Retrieve a project |
 | PATCH | /projects/{project_id} | Update a project |
@@ -38,7 +38,7 @@ in the X-CSRFToken header.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | /projects/{project_id}/snippets | List snippets |
+| GET | /projects/{project_id}/snippets | List snippets (paginated) |
 | POST | /projects/{project_id}/snippets | Create a snippet |
 | GET | /projects/{project_id}/snippets/{snippet_id} | Retrieve a snippet |
 | PATCH | /projects/{project_id}/snippets/{snippet_id} | Update a snippet |
@@ -66,7 +66,7 @@ Submitted code is never executed.
 | --- | --- | --- |
 | GET | /practice | Retrieve exercises and progress |
 | POST | /practice/{exercise_id}/attempts | Submit an attempt |
-| GET | /practice/history | Retrieve recent attempt history |
+| GET | /practice/history | Retrieve paginated attempt history |
 
 Example practice submission:
 
@@ -80,6 +80,97 @@ Exercise ID: understand-imports
 Scores are calculated on the server.
 Each uniquely completed exercise awards 10 XP.
 Using hints does not reduce XP.
+
+## Learning Journal
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | /journal | List personal journal entries |
+| POST | /journal | Create a journal entry |
+| GET | /journal/{entry_id} | Retrieve an entry |
+| PATCH | /journal/{entry_id} | Update an entry |
+| DELETE | /journal/{entry_id} | Delete an entry |
+
+Example journal submission:
+
+    {
+      "title": "Understanding Python loops",
+      "category": "breakthrough",
+      "content": "Today I understood how iteration works."
+    }
+
+Supported categories:
+
+- reflection
+- breakthrough
+- question
+- mistake
+- goal
+- note
+
+Titles must contain 1-120 characters.
+Content must contain 1-20000 characters.
+
+The journal supports optional search and category
+query parameters.
+
+Search is case-insensitive and matches journal
+titles and content. Search terms are limited
+to 200 characters.
+
+Example request:
+
+    GET /journal?page=1&per_page=10&category=breakthrough
+
+Journal responses include a summary object containing
+account-wide entry, breakthrough, and question counts,
+independent of active filters.
+
+## Pagination
+
+Pagination is available on these authenticated endpoints:
+
+- GET /projects
+- GET /projects/{project_id}/snippets
+- GET /journal
+- GET /practice/history
+
+| Parameter | Default | Valid range |
+| --- | --- | --- |
+| page | 1 | 1-1000000 |
+| per_page | 20 | 1-100 |
+
+Practice history defaults to 30 records per page.
+
+Example request:
+
+    GET /projects?page=2&per_page=10
+
+Collection responses retain their resource array
+and include pagination metadata. For example:
+
+    {
+      "pagination": {
+        "page": 2,
+        "per_page": 10,
+        "total": 12,
+        "pages": 2,
+        "has_next": false,
+        "has_prev": true
+      }
+    }
+
+Invalid pagination values return HTTP 400.
+Out-of-range pages return an empty resource array.
+
+Pagination totals respect resource ownership
+and applicable filters.
+
+Projects, snippets, and journal entries are ordered
+by most recently updated records first.
+
+Practice history retrieves the newest page first
+and presents each page in chronological order.
 
 ## HTTP Status Codes
 
@@ -97,7 +188,7 @@ Using hints does not reduce XP.
 ## Resource Ownership
 
 Users may only access their own projects,
-snippets, and practice progress.
+snippets, journal entries, and practice progress.
 
 ## Limitations
 
