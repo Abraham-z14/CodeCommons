@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import { fetchCollectionPage } from '../api/pagination'
+import Pagination from '../components/Pagination'
 import LoadingScreen from '../components/LoadingScreen'
 import useNavigationGuard from '../hooks/useNavigationGuard'
 
@@ -47,18 +49,19 @@ function formatDate(value) {
   })
 }
 
-function newestFirst(entries) {
-  return [...entries].sort((a, b) =>
-    Date.parse(b.updated_at) - Date.parse(a.updated_at)
-    || b.id - a.id
-  )
-}
-
 export default function JournalPage({
   onLogout,
   registerNavigationGuard,
 }) {
   const [entries, setEntries] = useState([])
+  const [pagination, setPagination] = useState(null)
+  const [summary, setSummary] = useState({
+    total: 0,
+    breakthroughs: 0,
+    questions: 0,
+  })
+  const [listRequest, setListRequest] = useState({ page: 1 })
+  const [listLoading, setListLoading] = useState(false)
   const [draft, setDraft] = useState(null)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
@@ -92,10 +95,19 @@ export default function JournalPage({
   useEffect(() => {
     const controller = new AbortController()
 
-    api('/journal', { signal: controller.signal })
+    fetchCollectionPage('/journal', listRequest.page, 10, {
+      signal: controller.signal,
+      params: {
+        search: search.trim(),
+        category: filter,
+      },
+    })
       .then(data => {
         if (controller.signal.aborted) return
         setEntries(data.entries)
+        setPagination(data.pagination)
+        setSummary(data.summary)
+        setListLoading(false)
         setLoading(false)
       })
       .catch(err => {
@@ -107,11 +119,12 @@ export default function JournalPage({
         }
 
         setLoadError(err.message)
+        setListLoading(false)
         setLoading(false)
       })
 
     return () => controller.abort()
-  }, [onLogout, retry])
+  }, [onLogout, retry, listRequest, search, filter])
 
   useEffect(() => {
     if (editorKey !== undefined) {
@@ -119,14 +132,13 @@ export default function JournalPage({
     }
   }, [editorKey])
 
-  const query = search.trim().toLowerCase()
+  const visible = listLoading ? [] : entries
 
-  const visible = entries.filter(entry => (
-    (filter === 'all' || entry.category === filter) &&
-    `${entry.title} ${entry.content}`
-      .toLowerCase()
-      .includes(query)
-  ))
+  function reloadEntries(page) {
+    setListLoading(true)
+    setLoadError('')
+    setListRequest({ page })
+  }
 
   function confirmDiscard() {
     return !dirty || window.confirm(
@@ -178,7 +190,7 @@ export default function JournalPage({
     const creating = draft.id === null
 
     try {
-      const data = await api(
+      await api(
         creating ? '/journal' : `/journal/${draft.id}`,
         {
           method: creating ? 'POST' : 'PATCH',
@@ -190,14 +202,10 @@ export default function JournalPage({
         }
       )
 
-      setEntries(previous => newestFirst([
-        data.entry,
-        ...previous.filter(entry => entry.id !== data.entry.id),
-      ]))
-
       setDraft(null)
       setSearch('')
       setFilter('all')
+      reloadEntries(1)
       setNotice(creating ? 'Journal entry saved.' : 'Journal entry updated.')
     } catch (err) {
       if (err.status === 401) {
@@ -226,9 +234,7 @@ export default function JournalPage({
         method: 'DELETE',
       })
 
-      setEntries(previous =>
-        previous.filter(item => item.id !== entry.id)
-      )
+      reloadEntries(pagination?.page ?? 1)
 
       setNotice('Journal entry deleted.')
     } catch (err) {
@@ -282,7 +288,7 @@ export default function JournalPage({
           type="button"
           className="primary-button icon-button"
           onClick={() => openEntry()}
-          disabled={busy}
+          disabled={busy || listLoading}
         >
           <Plus size={19} />
           New entry
@@ -292,14 +298,14 @@ export default function JournalPage({
       <div className="journal-stats">
         <section className="panel journal-stat">
           <NotebookPen size={22} />
-          <strong>{entries.length}</strong>
+          <strong>{summary.total}</strong>
           <span>Total entries</span>
         </section>
 
         <section className="panel journal-stat">
           <Lightbulb size={22} />
           <strong>
-            {entries.filter(e => e.category === 'breakthrough').length}
+            {summary.breakthroughs}
           </strong>
           <span>Breakthroughs</span>
         </section>
@@ -307,7 +313,7 @@ export default function JournalPage({
         <section className="panel journal-stat">
           <CircleHelp size={22} />
           <strong>
-            {entries.filter(e => e.category === 'question').length}
+            {summary.questions}
           </strong>
           <span>Questions</span>
         </section>
@@ -412,14 +418,23 @@ export default function JournalPage({
             aria-label="Search journal entries"
             placeholder="Search your journal..."
             value={search}
-            onChange={e => setSearch(e.target.value)}
+            maxLength={200}
+            disabled={busy || Boolean(draft)}
+            onChange={e => {
+              setSearch(e.target.value)
+              reloadEntries(1)
+            }}
           />
         </div>
 
         <select
           aria-label="Filter journal by entry type"
           value={filter}
-          onChange={e => setFilter(e.target.value)}
+          disabled={busy || Boolean(draft)}
+          onChange={e => {
+            setFilter(e.target.value)
+            reloadEntries(1)
+          }}
         >
           <option value="all">All entry types</option>
 
@@ -430,7 +445,9 @@ export default function JournalPage({
       </div>
 
       <p className="muted" role="status">
-        Showing {visible.length} of {entries.length} entries
+        {listLoading
+          ? 'Loading journal entries…'
+          : `Showing ${visible.length} of ${pagination?.total ?? 0} matching entries`}
       </p>
 
       <div className="journal-entries">
@@ -474,18 +491,27 @@ export default function JournalPage({
         ))}
       </div>
 
-      {visible.length === 0 && (
+      {!listLoading && (
+        <Pagination
+          pagination={pagination}
+          label="entries"
+          disabled={busy || Boolean(draft)}
+          onChange={reloadEntries}
+        />
+      )}
+
+      {!listLoading && visible.length === 0 && (
         <section className="panel empty-state">
           <NotebookPen size={42} />
 
           <h2>
-            {entries.length === 0
+            {summary.total === 0
               ? 'Every discovery starts somewhere.'
               : 'No matching entries'}
           </h2>
 
           <p>
-            {entries.length === 0
+            {summary.total === 0
               ? 'Record your first question, discovery, or learning experience.'
               : 'Try another search or entry type.'}
           </p>
@@ -495,15 +521,16 @@ export default function JournalPage({
             className="secondary-button"
             disabled={busy}
             onClick={() => {
-              if (entries.length === 0) {
+              if (summary.total === 0) {
                 openEntry()
               } else {
                 setSearch('')
                 setFilter('all')
+                reloadEntries(1)
               }
             }}
           >
-            {entries.length === 0 ? 'Write your first entry' : 'Clear filters'}
+            {summary.total === 0 ? 'Write your first entry' : 'Clear filters'}
           </button>
         </section>
       )}

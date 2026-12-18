@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import { fetchCollectionPage } from '../api/pagination'
+import Pagination from '../components/Pagination'
 import useNavigationGuard from '../hooks/useNavigationGuard'
 
 export default function Dashboard({
@@ -17,6 +19,8 @@ export default function Dashboard({
   registerNavigationGuard,
 }) {
   const [projects, setProjects] = useState([])
+  const [pagination, setPagination] = useState(null)
+  const [listRequest, setListRequest] = useState({ page: 1 })
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -46,10 +50,13 @@ export default function Dashboard({
   useEffect(() => {
     const controller = new AbortController()
 
-    api('/projects', { signal: controller.signal })
+    fetchCollectionPage('/projects', listRequest.page, 10, {
+      signal: controller.signal,
+    })
       .then(data => {
         if (!controller.signal.aborted) {
           setProjects(data.projects)
+          setPagination(data.pagination)
         }
       })
       .catch(err => {
@@ -69,7 +76,14 @@ export default function Dashboard({
       })
 
     return () => controller.abort()
-  }, [onLogout])
+  }, [onLogout, listRequest])
+
+  function reloadProjects(page) {
+    setError('')
+    setLoading(true)
+    setLoadFailed(false)
+    setListRequest({ page })
+  }
 
   function openCreateForm() {
     setEditingId(null)
@@ -103,7 +117,7 @@ export default function Dashboard({
     try {
       const editing = editingId !== null
 
-      const data = await api(
+      await api(
         editing ? `/projects/${editingId}` : '/projects',
         {
           method: editing ? 'PATCH' : 'POST',
@@ -114,14 +128,8 @@ export default function Dashboard({
         }
       )
 
-      setProjects(previous => [
-        data.project,
-        ...previous.filter(
-          project => project.id !== data.project.id
-        ),
-      ])
-
       closeForm()
+      reloadProjects(1)
     } catch (err) {
       if (err.status === 401) {
         onLogout()
@@ -149,13 +157,11 @@ export default function Dashboard({
         method: 'DELETE',
       })
 
-      setProjects(previous =>
-        previous.filter(item => item.id !== project.id)
-      )
-
       if (editingId === project.id) {
         closeForm()
       }
+
+      reloadProjects(pagination?.page ?? 1)
     } catch (err) {
       if (err.status === 401) {
         onLogout()
@@ -365,6 +371,15 @@ export default function Dashboard({
               </article>
             ))}
           </div>
+        )}
+
+        {!loading && !loadFailed && (
+          <Pagination
+            pagination={pagination}
+            label="projects"
+            disabled={busy || formOpen}
+            onChange={reloadProjects}
+          />
         )}
       </section>
     </main>

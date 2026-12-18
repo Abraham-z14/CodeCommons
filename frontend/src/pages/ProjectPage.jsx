@@ -12,6 +12,8 @@ import {
 } from 'lucide-react'
 
 import { api } from '../api/client'
+import { fetchCollectionPage } from '../api/pagination'
+import Pagination from '../components/Pagination'
 import useNavigationGuard from '../hooks/useNavigationGuard'
 
 
@@ -46,6 +48,8 @@ function ProjectWorkspace({
 
   const [project, setProject] = useState(null)
   const [snippets, setSnippets] = useState([])
+  const [pagination, setPagination] = useState(null)
+  const [saved, setSaved] = useState(null)
   const [draft, setDraft] = useState(emptyDraft)
   const [editorRevision, setEditorRevision] = useState(0)
   const fileInputRef = useRef(null)
@@ -53,7 +57,6 @@ function ProjectWorkspace({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const saved = snippets.find(item => item.id === draft.id)
 
   const dirty =
     draft.title !== (saved?.title ?? '') ||
@@ -65,16 +68,20 @@ function ProjectWorkspace({
 
     Promise.all([
       api(basePath, options),
-      api(`${basePath}/snippets`, options),
+      fetchCollectionPage(
+        `${basePath}/snippets`, 1, 10, options
+      ),
     ])
       .then(([projectData, snippetData]) => {
         if (controller.signal.aborted) return
 
         setProject(projectData.project)
         setSnippets(snippetData.snippets)
+        setPagination(snippetData.pagination)
 
         if (snippetData.snippets.length > 0) {
           setDraft(snippetData.snippets[0])
+          setSaved(snippetData.snippets[0])
         }
       })
       .catch(err => {
@@ -111,6 +118,7 @@ function ProjectWorkspace({
     if (busy || !confirmDiscard()) return
 
     setDraft(snippet)
+    setSaved(snippet)
     setError('')
   }
 
@@ -118,6 +126,7 @@ function ProjectWorkspace({
     if (busy || !confirmDiscard()) return
 
     setDraft(emptyDraft)
+    setSaved(null)
     setError('')
   }
 
@@ -175,6 +184,7 @@ function ProjectWorkspace({
 
       if (!confirmDiscard()) return
 
+      setSaved(null)
       setDraft({
         id: null,
         title: file.name,
@@ -195,6 +205,44 @@ function ProjectWorkspace({
       onLogout()
     } else {
       setError(err.message)
+    }
+  }
+
+  async function loadSnippetsPage(page) {
+    const data = await fetchCollectionPage(
+      `${basePath}/snippets`, page, 10
+    )
+
+    setSnippets(data.snippets)
+    setPagination(data.pagination)
+  }
+
+  async function changeSnippetPage(page) {
+    if (busy) return
+
+    setBusy(true)
+    setError('')
+
+    try {
+      await loadSnippetsPage(page)
+    } catch (err) {
+      handleError(err)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function refreshAfterMutation(page, message) {
+    try {
+      await loadSnippetsPage(page)
+    } catch (err) {
+      if (err.status === 401) {
+        onLogout()
+      } else {
+        setError(
+          `${message}, but the snippet list could not refresh. ${err.message}`
+        )
+      }
     }
   }
 
@@ -223,14 +271,10 @@ function ProjectWorkspace({
         }
       )
 
-      setSnippets(previous => [
-        data.snippet,
-        ...previous.filter(
-          item => item.id !== data.snippet.id
-        ),
-      ])
-
       setDraft(data.snippet)
+      setSaved(data.snippet)
+
+      await refreshAfterMutation(1, 'Snippet saved')
     } catch (err) {
       handleError(err)
     } finally {
@@ -259,6 +303,12 @@ function ProjectWorkspace({
       )
 
       setDraft(emptyDraft)
+      setSaved(null)
+
+      await refreshAfterMutation(
+        pagination?.page ?? 1,
+        'Snippet deleted'
+      )
     } catch (err) {
       handleError(err)
     } finally {
@@ -360,6 +410,13 @@ function ProjectWorkspace({
                   </button>
                 ))}
               </div>
+
+              <Pagination
+                pagination={pagination}
+                label="snippets"
+                disabled={busy}
+                onChange={changeSnippetPage}
+              />
             </aside>
 
             <section className="panel editor-panel">

@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from ..extensions import db
+from ..services.pagination import paginated_response
 from ..models import JournalEntry
 
 
@@ -100,21 +101,56 @@ def validate_entry(data, partial=False):
 @journal_bp.get("")
 @login_required
 def list_entries():
-    entries = db.session.scalars(
-        db.select(JournalEntry)
-        .where(JournalEntry.user_id == current_user.id)
-        .order_by(
-            JournalEntry.updated_at.desc(),
-            JournalEntry.id.desc()
-        )
-    ).all()
+    category = request.args.get("category", "all")
+    search = request.args.get("search", "").strip()
 
-    return jsonify({
-        "entries": [
-            serialize_entry(entry)
-            for entry in entries
-        ]
-    }), 200
+    if category != "all" and category not in CATEGORIES:
+        return jsonify({"error": "Unsupported journal category."}), 400
+
+    if len(search) > 200 or "\x00" in search:
+        return jsonify({"error": "Invalid journal search."}), 400
+
+    ownership = JournalEntry.user_id == current_user.id
+
+    counts = dict(db.session.execute(
+        db.select(
+            JournalEntry.category,
+            db.func.count(JournalEntry.id)
+        )
+        .where(ownership)
+        .group_by(JournalEntry.category)
+    ).all())
+
+    statement = db.select(JournalEntry).where(ownership)
+
+    if category != "all":
+        statement = statement.where(
+            JournalEntry.category == category
+        )
+
+    if search:
+        statement = statement.where(
+            (JournalEntry.title + " " + JournalEntry.content)
+            .icontains(search, autoescape=True)
+        )
+
+    statement = statement.order_by(
+        JournalEntry.updated_at.desc(),
+        JournalEntry.id.desc()
+    )
+
+    return paginated_response(
+        statement,
+        "entries",
+        serialize_entry,
+        extra={
+            "summary": {
+                "total": sum(counts.values()),
+                "breakthroughs": counts.get("breakthrough", 0),
+                "questions": counts.get("question", 0)
+            }
+        }
+    )
 
 
 @journal_bp.post("")

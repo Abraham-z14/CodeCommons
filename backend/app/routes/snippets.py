@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from ..extensions import db
+from ..services.pagination import paginated_response
 from ..models import Project, CodeSnippet
 from .projects import find_owned_project
 
@@ -88,18 +89,15 @@ def list_snippets(project_id):
     if project is None:
         return jsonify({"error": "Project not found."}), 404
 
-    snippets = db.session.scalars(
+    statement = (
         db.select(CodeSnippet)
         .where(CodeSnippet.project_id == project.id)
         .order_by(CodeSnippet.updated_at.desc(), CodeSnippet.id.desc())
-    ).all()
+    )
 
-    return jsonify({
-        "snippets": [
-            serialize_snippet(snippet)
-            for snippet in snippets
-        ]
-    }), 200
+    return paginated_response(
+        statement, "snippets", serialize_snippet
+    )
 
 
 @snippets_bp.post("")

@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from ..extensions import db
+from ..services.pagination import paginated_response
 from ..models import PracticeAttempt
 
 from ..services.practice import (
@@ -168,24 +169,24 @@ def submit_attempt(exercise_id):
 @practice_bp.get("/practice/history")
 @login_required
 def practice_history():
-    attempts = db.session.scalars(
+    statement = (
         db.select(PracticeAttempt)
         .where(
             PracticeAttempt.user_id == current_user.id
         )
         .order_by(PracticeAttempt.id.desc())
-        .limit(30)
-    ).all()
+    )
 
-    return jsonify({
-        "attempts": [
-            {
-                "id": attempt.id,
-                "exercise_id": attempt.exercise_id,
-                "score": attempt.score,
-                "used_hint": attempt.used_hint,
-                "created_at": attempt.created_at.isoformat(),
-            }
-            for attempt in reversed(attempts)
-        ]
-    }), 200
+    return paginated_response(
+        statement,
+        "attempts",
+        lambda attempt: {
+            "id": attempt.id,
+            "exercise_id": attempt.exercise_id,
+            "score": attempt.score,
+            "used_hint": attempt.used_hint,
+            "created_at": attempt.created_at.isoformat(),
+        },
+        default_per_page=30,
+        reverse=True
+    )

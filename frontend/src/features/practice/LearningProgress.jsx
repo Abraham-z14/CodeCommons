@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api } from '../../api/client'
+import { fetchCollectionPage } from '../../api/pagination'
+import Pagination from '../../components/Pagination'
 
 function recommendationRank(exercise) {
   const progress = exercise.progress
@@ -39,6 +40,8 @@ export default function LearningProgress({
   onUnauthorized,
 }) {
   const [history, setHistory] = useState([])
+  const [pagination, setPagination] = useState(null)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
@@ -47,12 +50,13 @@ export default function LearningProgress({
   useEffect(() => {
     const controller = new AbortController()
 
-    api('/practice/history', {
+    fetchCollectionPage('/practice/history', page, 12, {
       signal: controller.signal,
     })
       .then(data => {
         if (!controller.signal.aborted) {
           setHistory(data.attempts)
+          setPagination(data.pagination)
         }
       })
       .catch(err => {
@@ -71,7 +75,7 @@ export default function LearningProgress({
       })
 
     return () => controller.abort()
-  }, [onUnauthorized, retry])
+  }, [onUnauthorized, retry, page])
 
   const ranked = [...exercises].sort(
     (a, b) =>
@@ -95,6 +99,12 @@ export default function LearningProgress({
   )
 
   const recent = history.slice(-12)
+
+  function changeHistoryPage(nextPage) {
+    setLoading(true)
+    setError('')
+    setPage(nextPage)
+  }
 
   function retryHistory() {
     setLoading(true)
@@ -188,7 +198,11 @@ export default function LearningProgress({
           </p>
         ) : (
           <>
-            <h3>Recent attempt scores</h3>
+            <h3>
+              {pagination?.page === 1
+                ? 'Recent attempt scores'
+                : 'Earlier attempt scores'}
+            </h3>
 
             <div className="history-chart">
               {recent.map((attempt, index) => {
@@ -202,7 +216,12 @@ export default function LearningProgress({
                     key={attempt.id}
                     title={exercise?.title ?? attempt.exercise_id}
                   >
-                    <small>#{history.length - recent.length + index + 1}</small>
+                    <small>#{(
+                      (pagination?.total ?? history.length)
+                      - ((pagination?.page ?? 1) - 1)
+                        * (pagination?.per_page ?? 12)
+                      - recent.length + index + 1
+                    )}</small>
 
                     <div className="history-track">
                       <div
@@ -230,11 +249,19 @@ export default function LearningProgress({
             </div>
 
             <small>
-              Showing your most recent {recent.length} attempts.
+              Showing {recent.length} attempts from your history.
               Attempt scores measure exercise performance,
               not overall programming mastery.
             </small>
           </>
+        )}
+
+        {!loading && !error && (
+          <Pagination
+            pagination={pagination}
+            label="attempts"
+            onChange={changeHistoryPage}
+          />
         )}
       </article>
     </section>

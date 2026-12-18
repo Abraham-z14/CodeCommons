@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from flask_login import current_user, login_required
 
 from ..extensions import db
+from ..services.pagination import paginated_response
 from ..models import Project
 
 
@@ -71,18 +72,15 @@ def validate_project(data, partial=False):
 @projects_bp.get("")
 @login_required
 def list_projects():
-    projects = db.session.scalars(
+    statement = (
         db.select(Project)
         .where(Project.user_id == current_user.id)
         .order_by(Project.updated_at.desc(), Project.id.desc())
-    ).all()
+    )
 
-    return jsonify({
-        "projects": [
-            serialize_project(project)
-            for project in projects
-        ]
-    }), 200
+    return paginated_response(
+        statement, "projects", serialize_project
+    )
 
 
 @projects_bp.post("")
