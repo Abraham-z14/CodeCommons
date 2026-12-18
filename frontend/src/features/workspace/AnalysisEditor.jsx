@@ -417,13 +417,32 @@ export default function AnalysisEditor({
           {!selection.explained ? (
             <>
               <p>
-                Would you like to understand this finding?
+                {selected.hint
+                  ? 'Try a small clue first, or explore the full explanation.'
+                  : 'Would you like to understand this finding?'}
               </p>
 
               <div className="form-actions">
+                {selected.hint && (
+                  <button
+                    type="button"
+                    className="primary-button icon-button"
+                    aria-expanded={selection.hint}
+                    onClick={() => setSelection(previous => ({
+                      ...previous,
+                      hint: !previous.hint,
+                    }))}
+                  >
+                    <Lightbulb size={16} />
+                    {selection.hint ? 'Hide hint' : 'Show hint'}
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  className="primary-button"
+                  className={selected.hint
+                    ? 'secondary-button'
+                    : 'primary-button'}
                   onClick={() => setSelection(previous => ({
                     ...previous,
                     explained: true,
@@ -440,6 +459,13 @@ export default function AnalysisEditor({
                   Ignore
                 </button>
               </div>
+
+              {selection.hint && selected.hint && (
+                <div className="learning-detail">
+                  <h4>Hint</h4>
+                  <p>{selected.hint}</p>
+                </div>
+              )}
             </>
           ) : (
             <>
